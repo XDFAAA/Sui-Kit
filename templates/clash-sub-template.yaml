@@ -28,6 +28,13 @@ dns:
   fake-ip-filter:
     - "*.lan"
     - "*.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "localhost.ptlogin2.qq.com"
 
 proxy-groups:
   - name: "Proxy"
@@ -42,7 +49,11 @@ proxy-groups:
       - all
 
 rules:
-  # Claude / ChatGPT / Gemini 锁死原生 ISP 出口
+  # 1. 局域网与私有地址优先直连
+  - GEOSITE,private,DIRECT
+  - GEOIP,PRIVATE,DIRECT,no-resolve
+
+  # 2. Claude / ChatGPT / Gemini 及主流 AI 锁死 AI-ISP
   - DOMAIN-SUFFIX,anthropic.com,AI-ISP
   - DOMAIN-SUFFIX,claude.ai,AI-ISP
   - DOMAIN-SUFFIX,claude.com,AI-ISP
@@ -53,14 +64,27 @@ rules:
   - DOMAIN-SUFFIX,oaistatic.com,AI-ISP
   - DOMAIN-SUFFIX,oaiusercontent.com,AI-ISP
   - DOMAIN-SUFFIX,sora.com,AI-ISP
+  - DOMAIN-SUFFIX,ai.com,AI-ISP
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI-ISP
   - DOMAIN-SUFFIX,gemini.google.com,AI-ISP
   - DOMAIN-SUFFIX,aistudio.google.com,AI-ISP
+  - DOMAIN-SUFFIX,makersuite.google.com,AI-ISP
   - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI-ISP
   - DOMAIN-SUFFIX,notebooklm.google.com,AI-ISP
+  - DOMAIN-SUFFIX,notebooklm.google,AI-ISP
   - DOMAIN-SUFFIX,deepmind.com,AI-ISP
+  - DOMAIN-SUFFIX,deepmind.google,AI-ISP
+  - GEOSITE,category-ai-!cn,AI-ISP
 
-  # 局域网与国内流量直连
-  - GEOIP,PRIVATE,DIRECT,no-resolve
+  # 3. 苹果国区 / 国内游戏 CDN / 国内域名直连（防大文件消耗 VPS 流量）
+  - DOMAIN-SUFFIX,push.apple.com,DIRECT
+  - GEOSITE,apple-cn,DIRECT
+  - GEOSITE,category-games@cn,DIRECT
   - GEOSITE,cn,DIRECT
+
+  # 4. 常见海外站点直接走代理（绕过本地 DNS 防污染且提速）
+  - GEOSITE,geolocation-!cn,Proxy
+
+  # 5. 兜底：国内 IP 直连，其余走 Proxy
   - GEOIP,CN,DIRECT
   - MATCH,Proxy
