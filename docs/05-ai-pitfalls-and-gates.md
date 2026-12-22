@@ -15,7 +15,7 @@
 | 5 | 订阅节点名出现重复拼接（如 `Node-HY2Node-HY2`） | `s-ui` 会将入站 `tag` 与 `addrs[].remark` 直接字符串拼接 | 创建入站时 `addrs[].remark` 必须设为 `""`（空字符串） |
 | 6 | 创建或编辑用户后，拉取订阅报 `HTTP 400 Error!`，日志提示 `unexpected end of JSON input` | ① `new` 用户未传 `"links": []`；② `/api/load` 返回的用户对象省略了 `config` 字段，直接拿去 `edit` 会把 `config` 置空 | 创建用户必传 `"links": []`；编辑用户时务必显式带上完整的 `config`（含 `hysteria2` 与 `vless` 凭据）与 `links: []` |
 | 7 | 删除入站 `object=inbounds, action=del` 传入数字 ID 失败 | `s-ui` 删除入站的 `data` 接收的是带引号的 JSON 字符串 tag（如 `'"Node-HY2-tmp"'`），而非裸数字 ID | 删除入站时传 JSON 编码后的入站 `tag` 字符串 |
-| 8 | 朋友猜 URL 把 `/sub/friend1` 改成 `/sub/me` 即可白嫖主账号无限流量 | `s-ui` 直接用用户 `name` 作为订阅 URL 末段 | 必须使用随机 `subPath`（`/s_<8位>/`）+ 16 位高熵随机用户 `name`，人类备注只写 `desc` |
+| 8 | 默认 `/sub/<name>` 路径易被扫描探测或枚举串号 | `s-ui` 直接用用户 `name` 作为订阅 URL 末段 | 必须使用随机 `subPath`（`/s_<8位>/`）+ 16 位高熵随机用户 `name`，可读标签只写 `desc` |
 | 9 | Karing 等手机客户端订阅信息标红显示 `... / 0 B` 与 `1970/1/1` | 客户端将 `total=0`（无限）与 `expire=0`（永不过期）按字面渲染为 0 字节与 Unix 0 时间戳 | 为主账号与朋友账号均设置具体的合理流量上限（如 `1024 GB` / `100 GB`）与 VPS 到期日（如 `2027-01-21`） |
 | 10 | 客户端全局脚本仍硬编码同名旧节点，或加全端口直连后公司网 SSH 超时 | ① 同名硬编码节点用旧密码覆写了新订阅；② 公司防火墙拦截直连公网非标 SSH 端口 | 全局脚本彻底移除所有节点定义；使用 `AND` 规则仅让 `<VPS_IP>:<SSH_PORT>` 走 `Proxy`，其余管理端口走 `DIRECT` |
 
