@@ -126,7 +126,7 @@ if [[ -z "$TEMP_USER" || -z "$TEMP_PASS" ]]; then
 fi
 
 # Step 3: API 自动配置双协议、Clash 模板、高熵防串号多用户与面板安全加固
-python3 "${KIT_DIR}/scripts/03_configure_sui_api.py" \
+CONFIG_OUT="$(python3 "${KIT_DIR}/scripts/03_configure_sui_api.py" \
   --vps-ip "$VPS_IP" \
   --panel-port "$PANEL_PORT" \
   --sub-port "$SUB_PORT" \
@@ -141,7 +141,8 @@ python3 "${KIT_DIR}/scripts/03_configure_sui_api.py" \
   --users "$USERS_SPEC" \
   --template "${KIT_DIR}/templates/clash-sub-template.yaml" \
   --mode fresh \
-  --harden
+  --harden)"
+echo "$CONFIG_OUT"
 
 # Step 4: UFW 5 端口防火墙与 s-ui GOMEMLIMIT
 if [[ "$ENABLE_HARDEN_OS" =~ ^[Yy]$ ]]; then
@@ -154,10 +155,23 @@ if [[ "$ENABLE_HARDEN_OS" =~ ^[Yy]$ ]]; then
   bash "${KIT_DIR}/scripts/04_harden_ufw_and_mem.sh"
 fi
 
+# Step 5: 自动端到端自检（验证旧路径封死、新订阅 200 OK）
+echo ""
+echo ">>> 正在执行交付自检..."
+FIRST_SUB="$(echo "$CONFIG_OUT" | grep -Eo 'http://[^ ]+\?format=clash' | head -n 1 || true)"
+OLD_PANEL_CODE="$(curl -k -s -o /dev/null -w '%{http_code}' "https://127.0.0.1:${PANEL_PORT}/app/" || echo 'ERR')"
+echo "    旧默认面板路径 /app/ 返回: HTTP ${OLD_PANEL_CODE} (期望 404)"
+if [[ -n "$FIRST_SUB" ]]; then
+  LOCAL_SUB="${FIRST_SUB/$VPS_IP/127.0.0.1}"
+  SUB_CODE="$(curl -s -o /dev/null -w '%{http_code}' -A 'clash-verge/v2.0' "$LOCAL_SUB" || echo 'ERR')"
+  echo "    新 Clash 订阅拉取测试: HTTP ${SUB_CODE} (期望 200)"
+fi
+
 echo ""
 echo "================================================================="
-echo "  全部部署完成！"
+echo "  全部部署与自检完成！"
 echo "  - 请妥善保存上方打印的 HTTPS 面板地址、管理员密码与各订阅链接"
 echo "  - 面板首次打开有自签证书提示，点「高级 -> 继续前往」即可"
+echo "  - 查看/修改全局分流规则：面板左侧「设置」-> 顶部「Clash 订阅」"
 echo "  - 随时可执行 tmux attach -t ops 进入持久化运维终端"
 echo "================================================================="
