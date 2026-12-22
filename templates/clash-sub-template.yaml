@@ -1,0 +1,66 @@
+# s-ui Clash 订阅扩展模板（粘贴至 s-ui 面板：设置 -> Clash 订阅 -> 模板文本框 / subClashExt）
+# 配套设置位置：
+#   [设置 -> 订阅]：
+#     启用用户信息 (subShowInfo)          = 开启（返回剩余流量与到期时间头）
+#     节点名称包含用户备注 (subRemarkPrefix) = 关闭（节点名干净展示，不附加冗余前缀）
+#   [设置 -> Clash 订阅]：
+#     启用 UDP (subClashUdp)              = 开启
+#     禁用默认组 (subClashNoDefGrp)        = 开启（使用下方自定义 Proxy / AI-ISP）
+#     支持 all (subClashSprtAll)          = 开启（允许 proxies 中写 all 自动展开全部节点）
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+
+proxy-groups:
+  - name: "Proxy"
+    type: select
+    proxies:
+      - all
+      - DIRECT
+
+  - name: "AI-ISP"
+    type: select
+    proxies:
+      - all
+
+rules:
+  # Claude / ChatGPT / Gemini 锁死原生 ISP 出口
+  - DOMAIN-SUFFIX,anthropic.com,AI-ISP
+  - DOMAIN-SUFFIX,claude.ai,AI-ISP
+  - DOMAIN-SUFFIX,claude.com,AI-ISP
+  - DOMAIN-SUFFIX,claudeusercontent.com,AI-ISP
+  - DOMAIN-SUFFIX,clau.de,AI-ISP
+  - DOMAIN-SUFFIX,openai.com,AI-ISP
+  - DOMAIN-SUFFIX,chatgpt.com,AI-ISP
+  - DOMAIN-SUFFIX,oaistatic.com,AI-ISP
+  - DOMAIN-SUFFIX,oaiusercontent.com,AI-ISP
+  - DOMAIN-SUFFIX,sora.com,AI-ISP
+  - DOMAIN-SUFFIX,gemini.google.com,AI-ISP
+  - DOMAIN-SUFFIX,aistudio.google.com,AI-ISP
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI-ISP
+  - DOMAIN-SUFFIX,notebooklm.google.com,AI-ISP
+  - DOMAIN-SUFFIX,deepmind.com,AI-ISP
+
+  # 局域网与国内流量直连
+  - GEOIP,PRIVATE,DIRECT,no-resolve
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,Proxy

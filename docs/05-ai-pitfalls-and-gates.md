@@ -1,0 +1,51 @@
+# 05. 实战踩坑记录与 AI 强制验收门禁
+
+本文件记录了真实生产部署中遇到并已彻底解决的所有坑点。AI 在执行新 VPS 部署时必须逐条规避，严禁重踩。
+
+---
+
+## 一、10 个真实踩坑与根治方案
+
+| # | 踩坑现象 | 根因定位 | 根治方案（已固化进脚本） |
+|---|---|---|---|
+| 1 | 盲跑官方 `s-ui` `install.sh` 导致当前代理瞬间断连 | 安装脚本检测到 `/etc/systemd/system/sing-box.service` 会直接 `systemctl stop sing-box` | 热切模式先检查该路径，`02_install_sui.sh` 默认 `ALLOW_STOP_SINGBOX=0` 拦截误杀，采用临时 `UDP 8444` 双活过渡 |
+| 2 | 非交互运行 `s-ui` 安装后管理员密码落入默认弱密码或无复杂性警告 | 传 `n` 跳过交互时若 DB 已由 `migrate` 初始化可能跳过随机密码；纯 hex 密码缺大写与符号 | 安装后显式调用 `sui setting` 与 `sui admin`，并在加固阶段生成 20 位大小写+数字+符号强密码 |
+| 3 | 调 `s-ui` `/api/login` 返回 `403 Forbidden` | `s-ui v1.7+` 开启同源校验，缺少 `Origin`/`Referer` 请求头被拒绝 | 所有 POST API 请求统一携带与目标一致的 `Origin` 和 `Referer` 头 |
+| 4 | 通过 `127.0.0.1:2095` 调 API 建入站，生成订阅的节点地址变成 `127.0.0.1` | `s-ui` 根据 HTTP 请求的 `Host` 头自动填充入站公网地址 | 脚本走本地 TCP 连接 `127.0.0.1:2095`，同时保持 `Host: <VPS_IP>:2095`，且在 `addrs` 中显式指定公网 IP |
+| 5 | 订阅节点名出现重复拼接（如 `Node-HY2Node-HY2`） | `s-ui` 会将入站 `tag` 与 `addrs[].remark` 直接字符串拼接 | 创建入站时 `addrs[].remark` 必须设为 `""`（空字符串） |
+| 6 | 创建或编辑用户后，拉取订阅报 `HTTP 400 Error!`，日志提示 `unexpected end of JSON input` | ① `new` 用户未传 `"links": []`；② `/api/load` 返回的用户对象省略了 `config` 字段，直接拿去 `edit` 会把 `config` 置空 | 创建用户必传 `"links": []`；编辑用户时务必显式带上完整的 `config`（含 `hysteria2` 与 `vless` 凭据）与 `links: []` |
+| 7 | 删除入站 `object=inbounds, action=del` 传入数字 ID 失败 | `s-ui` 删除入站的 `data` 接收的是带引号的 JSON 字符串 tag（如 `'"Node-HY2-tmp"'`），而非裸数字 ID | 删除入站时传 JSON 编码后的入站 `tag` 字符串 |
+| 8 | 朋友猜 URL 把 `/sub/friend1` 改成 `/sub/me` 即可白嫖主账号无限流量 | `s-ui` 直接用用户 `name` 作为订阅 URL 末段 | 必须使用随机 `subPath`（`/s_<8位>/`）+ 16 位高熵随机用户 `name`，人类备注只写 `desc` |
+| 9 | Karing 等手机客户端订阅信息标红显示 `... / 0 B` 与 `1970/1/1` | 客户端将 `total=0`（无限）与 `expire=0`（永不过期）按字面渲染为 0 字节与 Unix 0 时间戳 | 为主账号与朋友账号均设置具体的合理流量上限（如 `1024 GB` / `100 GB`）与 VPS 到期日（如 `2027-01-21`） |
+| 10 | 客户端全局脚本仍硬编码同名旧节点，或加全端口直连后公司网 SSH 超时 | ① 同名硬编码节点用旧密码覆写了新订阅；② 公司防火墙拦截直连公网非标 SSH 端口 | 全局脚本彻底移除所有节点定义；使用 `AND` 规则仅让 `<VPS_IP>:<SSH_PORT>` 走 `Proxy`，其余管理端口走 `DIRECT` |
+
+---
+
+## 二、AI 交付前 6 项强制验收门禁（全部实测通过方可结案）
+
+```bash
+# 1. 旧默认路径彻底封死（期望 404 / 400）
+curl -k -s -o /dev/null -w "old_panel:%{http_code}\n" "https://<VPS_IP>:<PANEL_PORT>/app/"
+curl -s -o /dev/null -w "old_sub:%{http_code}\n" "http://<VPS_IP>:<SUB_PORT>/sub/me"
+curl -s -o /dev/null -w "guess_me:%{http_code}\n" "http://<VPS_IP>:<SUB_PORT><SUB_PATH>me"
+
+# 2. 新 HTTPS 面板登录成功（期望 HTTP 200 且 {"success":true}）
+curl -k -s -w "\nHTTP:%{http_code}\n" -X POST "https://<VPS_IP>:<PANEL_PORT><WEB_PATH>api/login" \
+  -H "Origin: https://<VPS_IP>:<PANEL_PORT>" \
+  -H "Referer: https://<VPS_IP>:<PANEL_PORT><WEB_PATH>" \
+  --data-urlencode "user=<ADMIN_USER>" \
+  --data-urlencode "pass=<ADMIN_PASS>"
+
+# 3. 每个用户新 Clash 订阅返回 HTTP 200，核查 Subscription-Userinfo、proxies 与 proxy-groups
+curl -i -s -A "clash-verge/v2.0" "http://<VPS_IP>:<SUB_PORT><SUB_PATH><USER_TOKEN>?format=clash"
+
+# 4. UFW 防火墙状态为 active 且仅含 5 个放行端口
+ufw status verbose
+
+# 5. s-ui 内核进程实际加载 GOMEMLIMIT，Swap 与 journald 生效
+tr '\0' '\n' < /proc/$(pgrep -x sui)/environ | grep '^GOMEMLIMIT='
+swapon --show
+free -h
+
+# 6. 客户端双节点测通：HY2 与 VLESS 均有延迟，AI 流量命中 AI-ISP，国内流量命中 DIRECT
+```

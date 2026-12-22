@@ -1,0 +1,14 @@
+# 敏感凭据与本地临时文件不入库
+*.crt
+*.key
+*.pem
+*.db
+*.log
+.env
+.env.*
+secrets/
+local-backup/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
