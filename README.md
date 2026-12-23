@@ -103,7 +103,7 @@ git clone https://github.com/XDFAAA/vps-sui-deploy-kit.git ~/.gemini/config/skil
 | **后台明文传输与公网扫描** | 默认 `http://IP:2095/app/` 暴露公网，弱密码易被扫描爆破或嗅探 | 面板自动启用 **HTTPS + 随机路径 `/p_<10位>/` + 20 位强密码 + 120 分钟会话超时**，同时订阅端口保持 HTTP 保证无域名客户端免报错 |
 | **1 GiB 小内存长期稳定性** | 无 Swap、系统日志膨胀、Go GC 回收滞后易触发 OOM | **1 GB Swap** + **`journald` 限额（16M/30M）** + 升级不覆盖的 systemd drop-in **`GOMEMLIMIT=384MiB`** |
 | **移动端订阅信息误报红字** | `total=0` / `expire=0` 在 Karing 等客户端易被显示为红色 `0 B / 1970/1/1` | 默认为各账号配置**明确配额与 VPS 到期日**，客户端直观呈现剩余额度且无误报 |
-| **多端职责混乱与受限网 SSH** | 全局脚本硬编码节点会覆写订阅；受限网络常拦截直连非标 SSH 端口 | Windows 全局脚本坚持**纯规则叠加零硬编码**，并通过 `AND` 规则让 **SSH 走代理穿墙、面板与订阅直连** |
+| **多端职责混乱与受限网管理断连** | 全局脚本硬编码节点会覆写订阅；受限网络常拦截直连非标 SSH / HTTPS 面板端口 | Windows 全局脚本坚持**纯规则叠加零硬编码**，仅保留订阅端口直连，**SSH 与 HTTPS 面板自动走代理穿墙抗丢包** |
 | **远程命令执行不透明** | 后台命令行像黑盒，难以实时核查 | 内置 **`tmux ops` 持久化共享终端**，随时 `tmux attach -t ops` 实时同屏查看并可随时接管 |
 
 ---
@@ -120,7 +120,7 @@ flowchart LR
 
     subgraph Routing["客户端分流策略"]
         AI["AI-ISP 组\nClaude / ChatGPT / Gemini"]
-        Proxy["Proxy 组\n海外访问 & VPS SSH 穿墙"]
+        Proxy["Proxy 组\n海外访问 / SSH & 面板穿墙"]
         Direct["DIRECT 直连\n国内网站 / 局域网 / 内网"]
     end
 
@@ -138,8 +138,7 @@ flowchart LR
     AI --> HY2
     Proxy --> HY2
     Proxy -.->|UDP 受限时切换| VLESS
-    Win -.->|管理面板与订阅直连| Panel
-    Clients -.->|定期刷新订阅| Sub
+    Clients -.->|直连刷新订阅| Sub
 ```
 
 ---

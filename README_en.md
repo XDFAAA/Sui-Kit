@@ -103,7 +103,7 @@ Most one-click scripts stop at "it connects". This kit solves the operational, s
 | **Exposed plaintext admin panel** | Default `http://IP:2095/app/` is scanned constantly and transmits plaintext credentials | **HTTPS panel + randomized path `/p_<10-char>/` + 20-char strong password + 120-min session timeout**; subscription port stays HTTP for zero-friction client import |
 | **1 GiB VPS memory stability** | Unbounded journald logs and lazy Go GC risk OOM under concurrent load | **1 GB Swap** + **`journald` caps (`16M`/`30M`)** + upgrade-safe systemd drop-in **`GOMEMLIMIT=384MiB`** |
 | **Client UI false-red warnings** | `total=0` / `expire=0` renders as red `0 B` & `1970/1/1` in clients like Karing | Explicit quota and VPS expiry date configured per account for clean usage bars |
-| **Client config drift & SSH firewalls** | Hardcoded nodes in override scripts break subscription updates; restrictive networks block direct SSH | **Pure rule-overlay script** (zero hardcoded secrets) + `AND` rule routing only `<VPS_IP>:<SSH_PORT>` via proxy while keeping panel/sub direct |
+| **Client config drift & restrictive firewalls** | Hardcoded nodes in override scripts break subscription updates; restrictive networks block direct non-standard SSH / HTTPS panel ports | **Pure rule-overlay script** (zero hardcoded secrets) + `AND` rule keeping only `<VPS_IP>:<SUB_PORT>` direct while routing SSH & HTTPS panel via proxy |
 | **Opaque remote operations** | Blind background SSH commands are hard to inspect | Pre-configured **`tmux ops` shared session** (`tmux attach -t ops`) with mouse scroll for real-time visibility and instant takeover |
 
 ---
@@ -120,7 +120,7 @@ flowchart LR
 
     subgraph Routing["Client Split-Tunneling"]
         AI["AI-ISP Group\nClaude / ChatGPT / Gemini"]
-        Proxy["Proxy Group\nGlobal Traffic & Proxied SSH"]
+        Proxy["Proxy Group\nGlobal / Proxied SSH & Panel"]
         Direct["DIRECT\nLocal / Domestic / Intranet"]
     end
 
@@ -138,8 +138,7 @@ flowchart LR
     AI --> HY2
     Proxy --> HY2
     Proxy -.->|When UDP is throttled| VLESS
-    Win -.->|Direct Admin Access| Panel
-    Clients -.->|Auto-Update Profiles| Sub
+    Clients -.->|Direct Profile Sync| Sub
 ```
 
 ---

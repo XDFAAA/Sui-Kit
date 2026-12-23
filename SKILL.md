@@ -83,7 +83,7 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
    - 创建 `/etc/systemd/system/s-ui.service.d/memlimit.conf` 写入 `Environment="GOMEMLIMIT=384MiB"` 并平滑重启 `s-ui`。
 
 ### 阶段 6：客户端同步与交付
-- 按 `templates/clash-verge-global-script.js` 为用户生成不含任何硬编码节点的纯规则叠加脚本（含 `AND` 规则让 `<VPS_IP>:<SSH_PORT>` 走 `Proxy`，其余管理端口走 `DIRECT`）；
+- 按 `templates/clash-verge-global-script.js` 为用户生成不含任何硬编码节点的纯规则叠加脚本（使用 `AND` 规则仅让 `<VPS_IP>:<SUB_PORT>` 走 `DIRECT`，SSH 与 HTTPS 面板自动走 `Proxy` 穿墙抗丢包）；
 - 输出最终交付汇总表（HTTPS 面板地址、管理员凭据、各用户独立 Clash 订阅链接、后续收尾提醒）。
 
 ---

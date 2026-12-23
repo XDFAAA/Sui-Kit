@@ -10,7 +10,7 @@
 function main(config) {
   // === 按实际环境替换以下常量 ===
   const VPS_IP = "<VPS_IP>";           // 例如 "1.2.3.4"
-  const VPS_SSH_PORT = "<SSH_PORT>";   // 例如 "30022" 或 "22"
+  const VPS_SUB_PORT = "<SUB_PORT>";   // 订阅端口，例如 "2096"
 
   config.ipv6 = false;
 
@@ -29,9 +29,8 @@ function main(config) {
 
   // 第一优先级：VPS 管理精细分流 + 公司内网 + 国内常用/办公进程直连
   const directRules = [
-    // VPS SSH 走 Proxy（穿透企业防火墙并享 HY2 抗丢包）；面板/订阅等其他端口走 DIRECT
-    `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SSH_PORT})),Proxy`,
-    `IP-CIDR,${VPS_IP}/32,DIRECT,no-resolve`,
+    // 仅保留订阅端口直连兜底；SSH 与 HTTPS 管理面板自动走 Proxy（穿透企业防火墙并享 HY2 抗丢包）
+    `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SUB_PORT})),DIRECT`,
 
     // 私有内网段直连（按需保留或增删企业内网域名）
     "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",

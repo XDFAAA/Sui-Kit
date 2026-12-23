@@ -8,14 +8,13 @@
 
 1. **导入订阅**：在「订阅」页导入主账号的 Clash 订阅链接（`http://<VPS_IP>:2096/<subPath>/<meToken>?format=clash`）并启用。
 2. **配置全局扩展脚本（纯规则叠加）**：
-   - 以 `templates/clash-verge-global-script.js` 为蓝本，将 `<VPS_IP>` 和 `<SSH_PORT>` 替换为新服务器参数，按需补充企业内网域名与 DNS；
+   - 以 `templates/clash-verge-global-script.js` 为蓝本，将 `<VPS_IP>` 和 `<SUB_PORT>` 替换为新服务器参数，按需补充企业内网域名与 DNS；
    - **关键精细分流**：
      ```javascript
-     `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SSH_PORT})),Proxy`,
-     `IP-CIDR,${VPS_IP}/32,DIRECT,no-resolve`,
+     `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SUB_PORT})),DIRECT`,
      ```
-     - 发往 VPS 的 SSH 端口走 `Proxy`（穿透企业防火墙并享 HY2 抗丢包加速）；
-     - 发往 VPS 的 `2095` 面板与 `2096` 订阅端口走 `DIRECT`（不绕远路且重启代理内核时仍可访问面板）。
+     - 发往 VPS 的 **SSH 端口** 与 **HTTPS 面板端口（`2095`）** 自动走 `Proxy`（穿透受限网络/企业防火墙对非标 SSH 与非标 HTTPS 端口的拦截，并享 HY2 抗丢包加速）；
+     - 仅保留 **`2096` 订阅端口**走 `DIRECT`（极端情况下代理异常时仍可刷新订阅）。
    - **严格红线**：绝不在全局扩展脚本里写死节点 IP、UUID 或密码，防止覆写订阅更新。
 3. **双网卡场景（公司有线 + 手机热点 WLAN）**：如需外网自动优先走热点、内网走有线，可将有线网卡的默认路由跃点数调大（如 `100`）。
 
