@@ -3,7 +3,7 @@
  *
  * 设计红线：
  *   1. 绝不在此脚本中硬编码任何代理节点 IP、UUID 或密码，彻底避免覆盖 s-ui 订阅更新。
- *   2. 仅负责叠加：VPS 管理精细分流、公司内网直连与内网 DNS、办公/国内软件进程直连、电脑端 AI 开发接口补齐。
+ *   2. 仅负责叠加：VPS 管理精细分流、TUN 排除公司内网网段、公司内网直连与内网 DNS、办公/国内大流量软件进程直连、电脑端 AI 开发接口补齐。
  *
  * 使用前请替换下方 <PLACEHOLDER> 占位符（若无公司内网需求，可清空 office* 相关数组）。
  */
@@ -27,7 +27,17 @@ function main(config) {
     });
   }
 
-  // 第一优先级：VPS 管理精细分流 + 公司内网 + 国内常用/办公进程直连
+  // TUN 层显式排除公司内网网段（不强制覆盖 tun.enable，由客户端界面开关控制）
+  // 防止开启 strict-route 时劫持内网；若公司还有 172.16.0.0/12 等内网段可一并追加
+  // 注：Clash Verge Rev 的 UI 虚拟网卡设置可能会覆盖此字段，建议在界面「虚拟网卡设置 → 排除路由地址」同步填写 10.0.0.0/8
+  config.tun = config.tun || {};
+  config.tun["auto-detect-interface"] = true;
+  const existingExclude = config.tun["route-exclude-address"] || [];
+  config.tun["route-exclude-address"] = [
+    ...new Set(["10.0.0.0/8", ...existingExclude])
+  ];
+
+  // 第一优先级：VPS 管理精细分流 + 公司内网 + 国内大流量/办公进程直连
   const directRules = [
     // 仅保留订阅端口直连兜底；SSH 与 HTTPS 管理面板自动走 Proxy（穿透企业防火墙并享 HY2 抗丢包）
     `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SUB_PORT})),DIRECT`,
@@ -36,6 +46,10 @@ function main(config) {
     "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
     // "DOMAIN,<INTRANET_SHORT_HOST>,DIRECT",
     // "DOMAIN-SUFFIX,<CORP_DOMAIN>,DIRECT",
+
+    // 大流量国内下载客户端直连（开 TUN 时避免走代理或反复匹配规则）
+    "PROCESS-NAME,quark_cloud_drive.exe,DIRECT",
+    "PROCESS-NAME,QuarkCloudDrive.exe,DIRECT",
 
     // 常见国内办公/通讯进程直连（按需增删）
     "PROCESS-NAME,Weixin.exe,DIRECT",

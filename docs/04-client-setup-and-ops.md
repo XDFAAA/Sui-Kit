@@ -16,7 +16,24 @@
      - 发往 VPS 的 **SSH 端口** 与 **HTTPS 面板端口（`2095`）** 自动走 `Proxy`（穿透受限网络/企业防火墙对非标 SSH 与非标 HTTPS 端口的拦截，并享 HY2 抗丢包加速）；
      - 仅保留 **`2096` 订阅端口**走 `DIRECT`（极端情况下代理异常时仍可刷新订阅）。
    - **严格红线**：绝不在全局扩展脚本里写死节点 IP、UUID 或密码，防止覆写订阅更新。
-3. **双网卡场景（公司有线 + 手机热点 WLAN）**：如需外网自动优先走热点、内网走有线，可将有线网卡的默认路由跃点数调大（如 `100`）。
+3. **双网卡场景（公司内网有线 + 高速外网有线/手机热点）**：
+   推荐将**内网路由与内网 DNS 分流下沉到 Windows 系统层兜底**，让 Clash 只专注外网代理；这样无论是否开启 TUN 模式（甚至关闭 Clash），公司内网均稳走内网网卡，国内大流量下载与外网代理均稳走高速外网网卡：
+   - **① 锁定网卡跃点（越小越优先）**（管理员 PowerShell）：
+     ```powershell
+     Set-NetIPInterface -InterfaceAlias "<外网网卡名>" -AddressFamily IPv4 -InterfaceMetric 10
+     Set-NetIPInterface -InterfaceAlias "<内网网卡名>" -AddressFamily IPv4 -InterfaceMetric 50
+     ```
+   - **② 添加公司内网永久静态路由**：
+     ```powershell
+     $lanIf = (Get-NetAdapter -Name "<内网网卡名>").ifIndex
+     route -p add 10.0.0.0 mask 255.0.0.0 <内网网关IP> metric 1 if $lanIf
+     ```
+   - **③ 配置 Windows NRPT（系统级内网 DNS 分流）**，避免关闭 TUN 后内网域名误问外网公共 DNS：
+     ```powershell
+     Add-DnsClientNrptRule -Namespace ".<CORP_DOMAIN>" -NameServers @("<OFFICE_DNS_1>", "<OFFICE_DNS_2>")
+     Clear-DnsClientCache
+     ```
+   - **④ Clash TUN 侧配合**：模板脚本已默认将 `10.0.0.0/8` 加入 `tun.route-exclude-address` 并将常见国内大流量下载进程设为 `DIRECT`；注意 Clash Verge Rev 客户端 UI 的「虚拟网卡设置」默认会覆盖脚本中的 `tun` 字段，建议同时在界面 **「设置 → 虚拟网卡模式（右侧齿轮）→ 排除路由地址」** 中填入 `10.0.0.0/8`（开启 `strict-route` 时也不劫持内网）。日常仅需下载大文件时可直接关闭 TUN 跑满外网网卡物理带宽。
 
 ---
 
