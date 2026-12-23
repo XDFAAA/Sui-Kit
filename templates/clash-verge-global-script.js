@@ -3,7 +3,9 @@
  *
  * 设计红线：
  *   1. 绝不在此脚本中硬编码任何代理节点 IP、UUID 或密码，彻底避免覆盖 s-ui 订阅更新。
- *   2. 仅负责叠加：VPS 管理精细分流、TUN 排除公司内网网段、公司内网直连与内网 DNS、办公/国内大流量软件进程直连、电脑端 AI 开发接口补齐。
+ *   2. 仅负责叠加：VPS 管理精细分流、公司内网直连与内网 DNS、办公/国内大流量软件进程直连、电脑端 AI 开发接口补齐。
+ *   3. 绝不在此脚本中写入 config.tun.* 字段（新版 Clash Verge Rev 由 UI 独占接管 TUN 配置，脚本写入会触发警告并被丢弃；
+ *      内网排除路由请直接在客户端界面「设置 → 虚拟网卡模式（齿轮）→ 排除路由地址」填写 10.0.0.0/8）。
  *
  * 使用前请替换下方 <PLACEHOLDER> 占位符（若无公司内网需求，可清空 office* 相关数组）。
  */
@@ -26,16 +28,6 @@ function main(config) {
       proxies: hasProxy ? ["Proxy", ...proxyNames] : (proxyNames.length ? proxyNames : ["DIRECT"])
     });
   }
-
-  // TUN 层显式排除公司内网网段（不强制覆盖 tun.enable，由客户端界面开关控制）
-  // 防止开启 strict-route 时劫持内网；若公司还有 172.16.0.0/12 等内网段可一并追加
-  // 注：Clash Verge Rev 的 UI 虚拟网卡设置可能会覆盖此字段，建议在界面「虚拟网卡设置 → 排除路由地址」同步填写 10.0.0.0/8
-  config.tun = config.tun || {};
-  config.tun["auto-detect-interface"] = true;
-  const existingExclude = config.tun["route-exclude-address"] || [];
-  config.tun["route-exclude-address"] = [
-    ...new Set(["10.0.0.0/8", ...existingExclude])
-  ];
 
   // 第一优先级：VPS 管理精细分流 + 公司内网 + 国内大流量/办公进程直连
   const directRules = [

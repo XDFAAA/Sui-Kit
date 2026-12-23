@@ -33,7 +33,7 @@
      Add-DnsClientNrptRule -Namespace ".<CORP_DOMAIN>" -NameServers @("<OFFICE_DNS_1>", "<OFFICE_DNS_2>")
      Clear-DnsClientCache
      ```
-   - **④ Clash TUN 侧配合**：模板脚本已默认将 `10.0.0.0/8` 加入 `tun.route-exclude-address` 并将常见国内大流量下载进程设为 `DIRECT`；注意 Clash Verge Rev 客户端 UI 的「虚拟网卡设置」默认会覆盖脚本中的 `tun` 字段，建议同时在界面 **「设置 → 虚拟网卡模式（右侧齿轮）→ 排除路由地址」** 中填入 `10.0.0.0/8`（开启 `strict-route` 时也不劫持内网）。日常仅需下载大文件时可直接关闭 TUN 跑满外网网卡物理带宽。
+   - **④ Clash TUN 侧配合**：模板脚本已将常见国内大流量下载进程设为 `DIRECT`；而 TUN 的排除路由由 Clash Verge Rev 客户端 UI 独占接管（**不要在全局扩展脚本中写 `config.tun.*`**，否则客户端会弹窗告警并丢弃），请直接在界面 **「设置 → 虚拟网卡模式（右侧齿轮）→ 排除路由地址」** 中填入 `10.0.0.0/8` 保存（开启 `strict-route` 时也不劫持内网）。日常仅需下载大文件时可直接关闭 TUN 跑满外网网卡物理带宽。
 
 ---
 
