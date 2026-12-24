@@ -174,7 +174,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   Dual protocols, high-entropy accounts & Clash expansion
     ├── 03-security-and-tuning.md      #   HTTPS panel hardening, UFW firewall & 1 GiB memory guide
     ├── 04-client-setup-and-ops.md     #   Windows / iOS setup & day-2 panel operations
-    └── 05-ai-pitfalls-and-gates.md    #   10 production pitfalls & 6 mandatory verification gates
+    └── 05-ai-pitfalls-and-gates.md    #   11 production pitfalls & 6 mandatory verification gates
 ```
 
 ---

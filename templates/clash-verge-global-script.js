@@ -5,7 +5,7 @@
  *   1. 绝不在此脚本中硬编码任何代理节点 IP、UUID 或密码，彻底避免覆盖 s-ui 订阅更新。
  *   2. 仅负责叠加：VPS 管理精细分流、公司内网直连与内网 DNS、办公/国内大流量软件进程直连、电脑端 AI 开发接口补齐。
  *   3. 绝不在此脚本中写入 config.tun.* 字段（新版 Clash Verge Rev 由 UI 独占接管 TUN 配置，脚本写入会触发警告并被丢弃；
- *      内网排除路由请直接在客户端界面「设置 → 虚拟网卡模式（齿轮）→ 排除路由地址」填写 10.0.0.0/8）。
+ *      内网排除路由请直接在客户端界面「设置 → 虚拟网卡模式（齿轮）→ 排除自定义网段（旧版称排除路由地址）」填写 10.0.0.0/8）。
  *
  * 使用前请替换下方 <PLACEHOLDER> 占位符（若无公司内网需求，可清空 office* 相关数组）。
  */
@@ -29,15 +29,32 @@ function main(config) {
     });
   }
 
+  // 公司内网 DNS 与域名清单（单一数据源：新增企业内网根域/业务域只需填在这里，
+  // 脚本会自动同步生成 DIRECT 规则、nameserver-policy 与 fake-ip-filter，避免漏配导致被解析为 198.18.x.x）
+  const officeDns = [
+    // "udp://<OFFICE_DNS_1>#以太网",
+    // "udp://<OFFICE_DNS_2>#以太网"
+  ];
+  const officeDomains = [
+    // "+.<CORP_DOMAIN_1>",
+    // "+.<CORP_DOMAIN_2>",
+    // "<CORP_APP_HOST>"
+  ];
+  const officeDirectRules = officeDomains.map((d) =>
+    d.startsWith("+.")
+      ? `DOMAIN-SUFFIX,${d.slice(2)},DIRECT`
+      : `DOMAIN,${d},DIRECT`
+  );
+
   // 第一优先级：VPS 管理精细分流 + 公司内网 + 国内大流量/办公进程直连
   const directRules = [
     // 仅保留订阅端口直连兜底；SSH 与 HTTPS 管理面板自动走 Proxy（穿透企业防火墙并享 HY2 抗丢包）
     `AND,((IP-CIDR,${VPS_IP}/32,no-resolve),(DST-PORT,${VPS_SUB_PORT})),DIRECT`,
 
-    // 私有内网段直连（按需保留或增删企业内网域名）
+    // 私有内网段与企业内网域名直连（短主机名可按需单独补充）
     "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
     // "DOMAIN,<INTRANET_SHORT_HOST>,DIRECT",
-    // "DOMAIN-SUFFIX,<CORP_DOMAIN>,DIRECT",
+    ...officeDirectRules,
 
     // 大流量国内下载客户端直连（开 TUN 时避免走代理或反复匹配规则）
     "PROCESS-NAME,quark_cloud_drive.exe,DIRECT",
@@ -104,15 +121,6 @@ function main(config) {
   }
 
   config.rules = [...new Set([...directRules, ...aiRules, ...baseRules])];
-
-  // 公司内网 DNS 定向解析（按需填入企业 DNS 与域名；无内网需求保持空数组即可）
-  const officeDns = [
-    // "udp://<OFFICE_DNS_1>#以太网",
-    // "udp://<OFFICE_DNS_2>#以太网"
-  ];
-  const officeDomains = [
-    // "+.<CORP_DOMAIN>"
-  ];
 
   // 若有内网短主机名映射，可在此追加：
   // config.hosts = { ...config.hosts, "<SHORT_HOST>": "<FQDN_HOST>" };

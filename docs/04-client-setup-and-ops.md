@@ -33,7 +33,13 @@
      Add-DnsClientNrptRule -Namespace ".<CORP_DOMAIN>" -NameServers @("<OFFICE_DNS_1>", "<OFFICE_DNS_2>")
      Clear-DnsClientCache
      ```
-   - **④ Clash TUN 侧配合**：模板脚本已将常见国内大流量下载进程设为 `DIRECT`；而 TUN 的排除路由由 Clash Verge Rev 客户端 UI 独占接管（**不要在全局扩展脚本中写 `config.tun.*`**，否则客户端会弹窗告警并丢弃），请直接在界面 **「设置 → 虚拟网卡模式（右侧齿轮）→ 排除路由地址」** 中填入 `10.0.0.0/8` 保存（开启 `strict-route` 时也不劫持内网）。日常仅需下载大文件时可直接关闭 TUN 跑满外网网卡物理带宽。
+   - **④ Clash TUN 侧配合**：模板脚本已将常见国内大流量下载进程设为 `DIRECT`；而 TUN 的排除路由由 Clash Verge Rev 客户端 UI 独占接管（**不要在全局扩展脚本中写 `config.tun.*`**，否则客户端会弹窗告警并丢弃），请直接在界面 **「设置 → 虚拟网卡模式（右侧齿轮）→ 排除自定义网段（旧版称排除路由地址）」** 中填入 `10.0.0.0/8` 保存（开启 `strict-route` 时也不劫持内网）。日常仅需下载大文件时可直接关闭 TUN 跑满外网网卡物理带宽。
+   - **⑤ TUN 模式下个别公司内网域名打不开排查**：若已排除 `10.0.0.0/8` 仍有个别企业业务域（如多根域 OA / 审批流）无法访问，先在 PowerShell 对比解析结果：
+     ```powershell
+     Resolve-DnsName <内网域名>
+     Resolve-DnsName <内网域名> -Server <OFFICE_DNS_1>
+     ```
+     若前者返回 `198.18.x.x`（Fake-IP）而后者返回 `10.x.x.x`，说明该域名漏配。只需将其后缀（如 `"+.<CORP_DOMAIN_2>"`）加入全局扩展脚本的 `officeDomains`（模板会自动联动生成 `DIRECT` 规则、`nameserver-policy` 与 `fake-ip-filter`），双网卡场景再补一条对应的 Windows NRPT 规则；重载配置后执行 `ipconfig /flushdns` 清除旧 Fake-IP 缓存即可恢复。
 
 ---
 

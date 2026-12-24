@@ -174,7 +174,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   双协议原理、高熵多用户隔离与 Clash 模板自动展开
     ├── 03-security-and-tuning.md      #   面板 HTTPS/隐蔽路径、UFW 防火墙、1 GiB 内存排障常识
     ├── 04-client-setup-and-ops.md     #   Windows / iOS 多端配置与网页日常运维
-    └── 05-ai-pitfalls-and-gates.md    #   实战踩过的 10 个真实坑点与 6 项交付验收门禁
+    └── 05-ai-pitfalls-and-gates.md    #   实战踩过的 11 个真实坑点与 6 项交付验收门禁
 ```
 
 ---
