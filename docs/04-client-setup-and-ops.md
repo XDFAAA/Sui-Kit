@@ -43,23 +43,36 @@
 
 ---
 
-## 2. iOS / 手机端（Clash Mi 或 Karing）
+## 2. iOS / 手机端（Karing 或 Clash Mi）
 
-- **推荐客户端**：**Clash Mi** 或 **Karing**（原生完整支持 Clash YAML 的 `rules`、`proxy-groups`、`hysteria2` 与 `vless+reality`）。
+- **推荐客户端**：**Karing**（基于 `sing-box` 内核）或 **Clash Mi**（基于 `Mihomo` 内核），均原生支持 `hysteria2` 与 `vless+reality`。
 - **不推荐**：直接用 Shadowrocket 导入 Clash YAML（容易丢失自定义 `rules` 分流规则）。
 - **导入方式**：直接复制或扫码 `s-ui` 后台的 **「QrCode → 订阅 → Clash 订阅」**（末尾带 `?format=clash` 最稳妥）。
+
+### Karing 实现「仅在自建 HY2 与 VLESS 之间超时自动切换」
+
+由于 Karing 底层是 `sing-box` 且很多用户会在 App 内同时混用多个机场节点，按场景二选一（**注意**：务必导入末尾带 `?format=clash` 的链接，以便完整获取 `Auto-Fallback` 策略组与 HY2 端口跳跃 `ports` 参数）：
+
+1. **场景 A（Karing 里混用了很多其他节点，只想让自建这两个节点互切，最推荐）**：
+   - 进入 **「设置 → 分流 → 自定义代理组（自定义自动选择）」**，点击右上角 **「+」** 新建一个组（例如命名 `自建自动切`）；
+   - 节点筛选条件填关键词/正则：**`<前缀>`**（例如 `ISP-SaltLake`，确保候选列表里**只有** `<前缀>-HY2` 和 `<前缀>-VLESS` 两个节点，不混入其他机场节点）；
+   - 保存后，在 **主屏底部选择当前服务器** 时选这个 **`自建自动切`** 组（或在 **「设置 → 分流 → 分流规则」** 中把 AI / 代理规则的匹配动作指向该组）；
+   - 断开再重新连接生效。由于 HY2（~300 ms）平时远快于 VLESS（~800+ ms），Karing 会稳定走 HY2；一旦 HY2 遇到运营商 UDP QoS 超时，Karing 会自动切到 VLESS，等 HY2 恢复后自动切回。
+2. **场景 B（Karing 里主要使用自建 `s-ui` 订阅）**：
+   - 在 **「我的配置 → 编辑该订阅」** 中开启 **「启用 ISP 分流规则」** 并刷新订阅；
+   - 订阅模板自带的 **`Auto-Fallback`**（`type: fallback`，HY2 排第一、VLESS 排第二，60 秒懒惰探活、3 秒超时切换）会自动生效，在 `Proxy` / `AI-ISP` 组选择 `Auto-Fallback` 即可。
 
 ---
 
 ## 3. 不同网络环境如何选择节点
 
-`Proxy` 与 `AI-ISP` 两个代理组的日常选法一致：
+`Proxy` 与 `AI-ISP` 两个代理组推荐日常直接选 **`Auto-Fallback`**（默认走 HY2，超时自动切 VLESS 兜底，恢复后自动切回）；若需手动锁定，按以下场景切换：
 
 | 网络环境 | 首选节点 | 备选切换时机 |
 |---|---|---|
-| 有线网 | **`<前缀>-HY2`** | 仅当网络防火墙拦截 UDP 时切 VLESS |
-| WiFi | **`<前缀>-HY2`** | 宽带通常不限 UDP，速度远优于 TCP |
-| 流量（4G/5G） | 先用 **`HY2`** | 蜂窝网晚高峰若遇运营商 UDP QoS 卡顿/断流，一键切 **`<前缀>-VLESS`** 兜底 |
+| 日常推荐 | **`Auto-Fallback`** | 自动优先 HY2，遇超时自动容灾至 VLESS |
+| 有线网 / WiFi（手动） | **`<前缀>-HY2`** | 仅当网络防火墙拦截 UDP 时切 VLESS |
+| 流量（4G/5G 手动） | 先用 **`HY2`** | 蜂窝网晚高峰若遇运营商 UDP QoS 卡顿/断流，切 **`<前缀>-VLESS`** 兜底；若长期频发，可在 VPS 启用 HY2 端口跳跃（`HY2_HOP_RANGE=20000:50000`） |
 
 ---
 

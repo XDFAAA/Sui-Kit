@@ -37,15 +37,26 @@ dns:
     - "localhost.ptlogin2.qq.com"
 
 proxy-groups:
+  - name: "Auto-Fallback"
+    type: fallback
+    url: "https://www.gstatic.com/generate_204"
+    interval: 60
+    timeout: 3000
+    lazy: true
+    proxies:
+      - all
+
   - name: "Proxy"
     type: select
     proxies:
+      - Auto-Fallback
       - all
       - DIRECT
 
   - name: "AI-ISP"
     type: select
     proxies:
+      - Auto-Fallback
       - all
 
 rules:
