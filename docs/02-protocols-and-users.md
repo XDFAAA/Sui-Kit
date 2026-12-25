@@ -6,14 +6,16 @@
 
 ## 1. 为什么采用 Hysteria 2 + VLESS Reality 双协议
 
-| 维度 | Hysteria 2（主力，UDP 8443） | VLESS + Reality（备用，TCP 443） |
+| 维度 | Hysteria 2（主力，UDP 8443 + 端口跳跃 + Salamander） | VLESS + Reality（备用，TCP 443） |
 |---|---|---|
 | 底层传输 | UDP + QUIC + Brutal 拥塞控制 | TCP + TLS 1.3 + Reality 偷取证书 |
 | 抗跨境丢包能力 | **极强**（20% 丢包下仍可稳在 ~280–350 ms） | 较弱（TCP 丢包重传与降速会导致 800–1800 ms） |
-| 抗运营商限速/拦截 | 部分蜂窝移动网络晚高峰可能对 UDP QoS | **极强**（伪装 `www.apple.com` 443，极难拦截） |
+| 抗运营商限速/拦截 | 开启 **`obfs: salamander`（UDP 混淆）** + **端口跳跃（`20000:50000/udp`）** + 合理上行协商（客户端 `up=50 / down=200`）后显著抗移动 5G UDP QoS | **极强**（伪装 `www.apple.com` 443，极难拦截） |
 | 证书要求 | 自签 ECDSA 证书 + SHA256 指纹锁定（免域名） | 无需证书，自动生成 X25519 密钥对与 ShortID |
 
-**结论**：有线网与 WiFi 默认主力用 **Hysteria 2**；外出使用移动蜂窝流量遇到 UDP 限速或卡顿时，一键切 **VLESS + Reality** 兜底。
+**结论**：日常选 **`Auto-Fallback`** 组自动优先走 **Hysteria 2**；外出使用移动 5G 蜂窝流量即使遇到极端 UDP 丢包，也会自动容灾切至 **VLESS + Reality** 兜底，HY2 恢复后再自动切回。
+
+> **带宽方向提示（防 Brutal 突发触发 5G 限流）**：服务端 `options` 的 `up_mbps` 对应客户端下载速率（建议 `200`）、`down_mbps` 对应客户端上传速率（建议 `100`）；客户端 `out_json` 的 `up_mbps` 建议压低至 **`50` Mbps**（贴近手机 5G/家宽真实上行，避免 Brutal 盲目猛发触发运营商丢包），`down_mbps` 设为 **`200` Mbps**。
 
 ---
 

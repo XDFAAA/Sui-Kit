@@ -19,7 +19,7 @@
 
 ## 2. 基础初始化与 `tmux` 同屏可视化
 
-上传并执行 `scripts/01_vps_init.sh`（默认启用 `BBR + fq`、`1024 MiB Swap`、`journald` 限额及 `tmux ops` 会话）：
+上传并执行 `scripts/01_vps_init.sh`（默认启用 `BBR + fq`、QUIC/HY2 `16 MiB` UDP 内核收发缓冲、`tcp_mtu_probing=1`、`tcp_fastopen=3`、`1024 MiB Swap`、`journald` 限额及 `tmux ops` 会话）：
 
 ```bash
 bash 01_vps_init.sh 1024

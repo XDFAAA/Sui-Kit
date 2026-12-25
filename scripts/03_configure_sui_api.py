@@ -173,6 +173,13 @@ def main() -> None:
     parser.add_argument("--admin-pass", required=True)
     parser.add_argument("--node-prefix", default="ISP-Node")
     parser.add_argument("--hy2-port", type=int, default=8443)
+    parser.add_argument("--hy2-hop-range", default="", help="可选 HY2 端口跳跃范围（如 20000:50000），需配合 UFW DNAT")
+    parser.add_argument("--hy2-hop-interval", default="30s", help="HY2 端口跳跃间隔（默认 30s）")
+    parser.add_argument("--no-hy2-obfs", action="store_true", help="禁用 HY2 Salamander UDP 混淆（默认开启抗移动 5G DPI）")
+    parser.add_argument("--hy2-server-up", type=int, default=200, help="HY2 服务端上行/客户端下行上限 Mbps（默认 200）")
+    parser.add_argument("--hy2-server-down", type=int, default=100, help="HY2 服务端下行/客户端上行上限 Mbps（默认 100）")
+    parser.add_argument("--hy2-client-up", type=int, default=50, help="HY2 客户端协商上行上限 Mbps（默认 50，防 5G 突发限流）")
+    parser.add_argument("--hy2-client-down", type=int, default=200, help="HY2 客户端协商下行上限 Mbps（默认 200）")
     parser.add_argument("--vless-port", type=int, default=443)
     parser.add_argument("--tmp-hy2-port", type=int, default=8444)
     parser.add_argument("--hy2-sni", default="bing.com")
@@ -252,30 +259,51 @@ def main() -> None:
     print(f"[API] TLS 创建完成: HY2(id={hy2_tls_id}), VLESS-Reality(id={vless_tls_id})")
 
     # 3. 创建入站（注意 addrs[].remark 必须为空字符串，否则节点名会与 tag 重复拼接）
-    inbound_ids = []
-    if args.mode == "hot-swap-init":
-        in_tmp = {
+    hy2_obfs_pwd = ""
+    hy2_obfs_cfg = None
+    if not args.no_hy2_obfs:
+        hy2_obfs_pwd = rand_str(24, "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789")
+        hy2_obfs_cfg = {"type": "salamander", "password": hy2_obfs_pwd}
+
+    def build_hy2_inbound(tag: str, port: int) -> dict:
+        out_json = {
             "type": "hysteria2",
-            "tag": f"{args.node_prefix}-HY2-tmp",
+            "tag": tag,
+            "server": args.vps_ip,
+            "server_port": port,
+            "up_mbps": args.hy2_client_up,
+            "down_mbps": args.hy2_client_down,
+        }
+        if hy2_obfs_cfg:
+            out_json["obfs"] = hy2_obfs_cfg
+        if args.hy2_hop_range:
+            out_json["server_ports"] = [args.hy2_hop_range]
+            out_json["hop_interval"] = args.hy2_hop_interval
+        payload = {
+            "type": "hysteria2",
+            "tag": tag,
             "enable": True,
             "listen": "::",
-            "listen_port": args.tmp_hy2_port,
+            "listen_port": port,
+            "up_mbps": args.hy2_server_up,
+            "down_mbps": args.hy2_server_down,
+            "ignore_client_bandwidth": False,
             "tls_id": hy2_tls_id,
-            "addrs": [{"server": args.vps_ip, "server_port": args.tmp_hy2_port, "remark": ""}],
+            "addrs": [{"server": args.vps_ip, "server_port": port, "remark": ""}],
+            "out_json": out_json,
         }
+        if hy2_obfs_cfg:
+            payload["obfs"] = hy2_obfs_cfg
+        return payload
+
+    inbound_ids = []
+    if args.mode == "hot-swap-init":
+        in_tmp = build_hy2_inbound(f"{args.node_prefix}-HY2-tmp", args.tmp_hy2_port)
         r = client.post_form("save", {"object": "inbounds", "action": "new", "data": json.dumps(in_tmp)})
         inbound_ids.append([i["id"] for i in r["obj"]["inbounds"] if i["tag"] == in_tmp["tag"]][-1])
         print(f"[API] 热切临时入站已创建: {in_tmp['tag']} (UDP {args.tmp_hy2_port})")
     else:
-        in_hy2 = {
-            "type": "hysteria2",
-            "tag": f"{args.node_prefix}-HY2",
-            "enable": True,
-            "listen": "::",
-            "listen_port": args.hy2_port,
-            "tls_id": hy2_tls_id,
-            "addrs": [{"server": args.vps_ip, "server_port": args.hy2_port, "remark": ""}],
-        }
+        in_hy2 = build_hy2_inbound(f"{args.node_prefix}-HY2", args.hy2_port)
         r1 = client.post_form("save", {"object": "inbounds", "action": "new", "data": json.dumps(in_hy2)})
         inbound_ids.append([i["id"] for i in r1["obj"]["inbounds"] if i["tag"] == in_hy2["tag"]][-1])
 
@@ -290,7 +318,7 @@ def main() -> None:
         }
         r2 = client.post_form("save", {"object": "inbounds", "action": "new", "data": json.dumps(in_vless)})
         inbound_ids.append([i["id"] for i in r2["obj"]["inbounds"] if i["tag"] == in_vless["tag"]][-1])
-        print(f"[API] 正式双入站已创建: HY2(UDP {args.hy2_port}) & VLESS(TCP {args.vless_port})")
+        print(f"[API] 正式双入站已创建: HY2(UDP {args.hy2_port}, obfs={'salamander' if hy2_obfs_cfg else 'none'}) & VLESS(TCP {args.vless_port})")
 
     # 4. 批量创建高熵随机 Token 用户（防串号）
     expiry_ts = parse_expiry_unix(args.expiry)
@@ -358,6 +386,10 @@ def main() -> None:
     print(f"ADMIN_PASS = {final_admin_pass}")
     print(f"REALITY_PUB= {pub_key}")
     print(f"SHORT_ID   = {short_id}")
+    if hy2_obfs_pwd:
+        print(f"HY2_OBFS   = salamander ({hy2_obfs_pwd})")
+    if args.hy2_hop_range:
+        print(f"HY2_HOP    = {args.hy2_hop_range} ({args.hy2_hop_interval})")
     print("SUBSCRIPTIONS:")
     for u in created_users:
         print(f"  - {u['label']} ({'无限' if u['gb'] == 0 else str(u['gb']) + 'GB'}): {u['sub_url']}")

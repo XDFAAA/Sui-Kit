@@ -2,7 +2,7 @@
 # ==============================================================================
 # 01_vps_init.sh — VPS 基础环境初始化（Debian 12 / 13 & Ubuntu 22.04+ 通用）
 # 功能：
-#   1. 检查并开启 BBR + fq 拥塞控制
+#   1. 开启 BBR + fq 拥塞控制，并调优 QUIC/HY2 16 MiB UDP 内核缓冲与 5G TCP MTU 探测
 #   2. 为小内存 VPS 创建并持久化 1 GB Swap（vm.swappiness=10）
 #   3. 限制 systemd-journald 内存与磁盘占用（避免长期运行膨胀）
 #   4. 安装基础工具与 tmux，创建 ops 同屏可视化运维会话
@@ -15,16 +15,21 @@ set -euo pipefail
 SWAP_MB="${1:-1024}"
 export DEBIAN_FRONTEND=noninteractive
 
-echo ">>> [1/4] 检查并开启 BBR + fq"
-if ! sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null | grep -qx "bbr"; then
-  cat << 'EOF' > /etc/sysctl.d/99-bbr.conf
+echo ">>> [1/4] 配置 BBR + fq 与 QUIC/HY2 内核网络调优"
+cat << 'EOF' > /etc/sysctl.d/99-proxy-tuning.conf
 net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.core.rmem_default = 262144
+net.core.wmem_default = 262144
+net.ipv4.tcp_mtu_probing = 1
+net.ipv4.tcp_fastopen = 3
 EOF
-  sysctl --system >/dev/null
-fi
+sysctl -p /etc/sysctl.d/99-proxy-tuning.conf >/dev/null
 echo "    tcp_congestion_control=$(sysctl -n net.ipv4.tcp_congestion_control)"
 echo "    default_qdisc=$(sysctl -n net.core.default_qdisc)"
+echo "    rmem_max=$(sysctl -n net.core.rmem_max) wmem_max=$(sysctl -n net.core.wmem_max) tcp_mtu_probing=$(sysctl -n net.ipv4.tcp_mtu_probing)"
 
 echo ">>> [2/4] 检查并配置 Swap (${SWAP_MB} MiB)"
 if [[ "$SWAP_MB" -gt 0 ]] && [[ ! -f /swapfile ]] && [[ -z "$(swapon --show --noheadings)" ]]; then
