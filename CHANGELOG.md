@@ -1,0 +1,54 @@
+# 更新记录（Changelog）
+
+本文件按时间倒序记录 `vps-sui-deploy-kit` 仓库的每次功能更新、脚本改造、模板调整与文档修订。
+
+> **维护规范**：每次修改本仓库任何脚本、模板或文档后，均须同步在本文件顶部追加一条记录（严禁写入真实 VPS IP、密码、UUID 或订阅 Token）。
+
+---
+
+## 2026-12-25
+
+### 新增与优化
+- **HY2 抗移动 5G 限流全栈调优（`4a2156b`）**
+  - `scripts/01_vps_init.sh`：写入 `/etc/sysctl.d/99-proxy-tuning.conf`，将 QUIC/HY2 内核 UDP 收发缓冲上限（`net.core.rmem_max` / `wmem_max`）扩容至 `16 MiB`，同时开启 `net.ipv4.tcp_mtu_probing=1` 与 `net.ipv4.tcp_fastopen=3`。
+  - `scripts/03_configure_sui_api.py`：默认开启 Hysteria 2 `obfs: salamander`（24 位随机密码，支持 `--no-hy2-obfs` 关闭）；新增 `--hy2-hop-range` / `--hy2-hop-interval` 端口跳跃参数；修正 Brutal 带宽方向默认值（服务端 `up=200 / down=100 Mbps`，客户端 `up=50 / down=200 Mbps` 防 5G 上行突发限流）。
+  - `docs/01-vps-bootstrap-and-sui.md`、`docs/02-protocols-and-users.md`：补充内核 UDP 缓冲、Salamander 混淆与带宽方向说明。
+- **双协议超时自动切换、HY2 端口跳跃与 Karing/Clash Mi 手机端指南（`5e96525`）**
+  - `templates/clash-sub-template.yaml`：新增 `Auto-Fallback`（`type: fallback`，60s 懒惰探活、3000ms 超时切 VLESS，恢复自动切回 HY2），并置顶至 `Proxy` 与 `AI-ISP`。
+  - `scripts/04_harden_ufw_and_mem.sh`：新增可选环境变量 `HY2_HOP_RANGE`（如 `20000:50000`），自动放行 UDP 端口段并将 NAT PREROUTING DNAT 规则持久化写入 `/etc/ufw/before.rules` 与 `/etc/ufw/before6.rules`。
+  - `docs/04-client-setup-and-ops.md`：补全手机端 Karing 多节点混用自定义代理组与 Clash Mi 原生 `Auto-Fallback` 使用步骤。
+- **建立更新记录体系（本次提交）**
+  - 新增 `CHANGELOG.md` 并在 `README.md` 顶部导航加入入口。
+
+---
+
+## 2026-12-24
+
+### 新增与修复
+- **企业内网域名单一数据源与 TUN Fake-IP 排障（`4dff9a6`）**
+  - `templates/clash-verge-global-script.js`：从 `officeDomains` 自动派生内网直连规则、DNS 分流与 `fake-ip-filter`。
+  - `docs/04-client-setup-and-ops.md`、`docs/05-ai-pitfalls-and-gates.md`、`README.md`、`README_en.md`：补充 TUN + Fake-IP 下个别内网域名无法访问的排查步骤。
+
+---
+
+## 2026-12-23
+
+### 新增与修复
+- **移除 Clash Verge UI 独占接管的 `config.tun` 字段（`7c49b69`）**
+  - `templates/clash-verge-global-script.js`、`docs/04-client-setup-and-ops.md`：避免 Clash Verge Rev 重载时弹窗告警并丢弃 TUN 配置。
+- **双网卡 NRPT 系统级内网分流与大流量下载直连（`5fb38bd`）**
+  - `templates/clash-verge-global-script.js`、`docs/04-client-setup-and-ops.md`：补充 `10.0.0.0/8` 排除指引、夸克网盘直连及 Windows 网卡跃点/静态路由/NRPT 方案。
+- **受限防火墙下 SSH 与 HTTPS 面板走代理穿透（`7e407cb`）**
+  - `templates/clash-verge-global-script.js`、`SKILL.md`、`docs/04-client-setup-and-ops.md`、`docs/05-ai-pitfalls-and-gates.md`、`README.md`、`README_en.md`：改为仅保留订阅端口（`2096`）直连，SSH 与 HTTPS 面板走 `Proxy` 穿墙抗丢包。
+
+---
+
+## 2026-12-22
+
+### 初始发布与完善
+- **强化 Clash 订阅模板防污染与直连分流（`0f517d1`）**
+  - `templates/clash-sub-template.yaml`：加固 `fake-ip-filter`，补充苹果国区、国内游戏 CDN 直连与 `geolocation-!cn` 规则。
+- **双语文档与快速开始编排（`abcf2c9`、`fa4c3fc`、`80479c8`）**
+  - 确立中文 `README.md` 为默认首页、英文版为 `README_en.md`，新增 3 种快速部署入口、架构图、FAQ 与 `.gitattributes`（强制 `.sh` LF 换行）。
+- **项目首个版本发布（`4c98297`）**
+  - 发布一键脚本 `deploy.sh`、AI 编排手册 `SKILL.md`、4 阶段初始化/安装/API 配置/防火墙脚本、Clash 模板及 5 篇分阶段实战文档。
