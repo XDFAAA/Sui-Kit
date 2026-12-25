@@ -9,7 +9,9 @@
 ## 2026-12-25
 
 ### 新增与优化
-- **面向小白全面重写中英文 README 与 GitHub About，并沉淀端口跳跃暗坑 #12（本次提交）**
+- **精简优化中英文 README 排版与 GitHub About 文案（本次提交）**
+  - `README.md`、`README_en.md`：移除顶部反问句改为直给价值陈述，将「核心亮点」从密集长段落改为紧凑易扫读的表格布局，并精炼 GitHub About 简介。
+- **面向小白全面重写中英文 README 与 GitHub About，并沉淀端口跳跃暗坑 #12（`5913b46`）**
   - `README.md`、`README_en.md`：重构顶部导语与核心亮点——用通俗语言突出“买一台便宜海外 VPS 即可 1–2 分钟自建专属节点、告别机场订阅与共享 IP AI 封号、扫码即用、可分享亲友并按人限流”，将专业架构与工程级参数顺延至快速开始之后，同时同步更新 GitHub 仓库 About 描述与主题标签。
   - `docs/05-ai-pitfalls-and-gates.md`、`docs/02-protocols-and-users.md`：新增踩坑 #12——记录 30s 高频端口跳跃与 Linux `nf_conntrack`（120s UDP 超时）五元组冲突导致桌面端网页间歇性转圈（`stream canceled`），明确推荐默认采用 **`obfs: salamander` + 16 MiB 缓冲 + 单端口 `8443` + `Auto-Fallback`**，端口跳跃保持按需可选。
 - **建立更新记录体系（`9e574ef`）**

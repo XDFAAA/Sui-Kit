@@ -12,27 +12,26 @@
 
 [简体中文](README.md) | **English**
 
-[Highlights](#-why-self-host-with-this-kit) · [Quick Start](#-3-easy-ways-to-get-started) · [Daily Usage](#-everyday-client-selection) · [Under the Hood](#-under-the-hood-for-power-users) · [Architecture](#-architecture) · [Docs](#-structure--documentation) · [FAQ](#-faq) · [Changelog](CHANGELOG.md)
+[Highlights](#-key-highlights) · [Quick Start](#-3-easy-ways-to-get-started) · [Daily Usage](#-everyday-client-selection) · [Under the Hood](#-under-the-hood-for-power-users) · [Architecture](#-architecture) · [Docs](#-structure--documentation) · [FAQ](#-faq) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
 
-Tired of paying for unreliable third-party proxy subscriptions that throttle at peak hours, vanish overnight, or get your **Claude / ChatGPT / Gemini** accounts flagged because hundreds of strangers share the same IP?
-
-All you need is a single inexpensive **VPS / cloud server** (**1 GiB RAM is plenty — no domain name and no Linux sysadmin experience required**). Run one command or hand the repo to your AI assistant, and in **1–2 minutes** you get a private, fast, hardened proxy stack with a web dashboard and QR-code subscriptions for all your devices.
+All you need is a single budget **VPS / cloud server** (**1 GiB RAM is enough — no domain name and no Linux experience required**). Run one command or hand this repo to your AI assistant to deploy a fast, private proxy in **1–2 minutes** without relying on third-party proxy subscriptions.
 
 ---
 
-## ✨ Why Self-Host With This Kit?
+## ✨ Key Highlights
 
-- 🚀 **No Third-Party Subscriptions, Clean Dedicated IP**: Your server belongs only to you and the people you trust — no crowded shared nodes, smoother browsing/coding, and dramatically lower risk of AI account restrictions.
-- 💸 **Budget-Friendly & Zero Domain Needed**: Runs comfortably on the cheapest 1 GiB Debian/Ubuntu VPS with zero domain purchase or manual certificate renewals.
-- 📱 **Scan & Connect on Phone and Desktop**: Automatically generates Clash subscriptions and QR codes for Windows, macOS, iOS, and Android — with smart split-tunneling (local/domestic traffic stays direct; global & AI traffic routes cleanly).
-- 🔄 **Dual-Protocol Auto-Failover**: Ships with two complementary protocols + automatic `Auto-Fallback` failover and anti-throttling UDP obfuscation (`obfs: salamander`), so mobile 4G/5G stays smooth and never drops dead.
-- 👥 **Built-In Web Dashboard for Sharing**: Create isolated links for family or friends in seconds, with per-user traffic quotas, expiry dates, live usage stats, and one-click disable.
-- 🛡️ **Hardened Out of the Box**: Randomized HTTPS admin URL, strong 20-char credentials, UFW minimal firewall, and 1 GiB anti-OOM tuning are all configured automatically.
-- 🤖 **Beginner-Friendly via AI or One-Click Script**: Don't want to touch Linux commands? Paste this repo to Antigravity / Claude Code / Codex and watch it deploy live in `tmux`.
+| Highlight | Summary |
+|---|---|
+| 🚀 **Dedicated Clean IP** | Private server for you and trusted friends — no peak-hour crowding, much lower risk of Claude / ChatGPT / Gemini bans |
+| 💸 **Budget-Friendly & Domainless** | Runs smoothly on the cheapest 1 GiB VPS with zero domain purchase or manual certificate renewals |
+| 📱 **Scan & Go With Split-Tunneling** | Generates Clash subscriptions and QR codes for phones & desktops; local traffic stays direct while global & AI traffic proxies cleanly |
+| 🔄 **Dual-Protocol Auto-Failover** | Built-in UDP obfuscation resists 5G throttling; automatically switches to fallback on timeout and recovers seamlessly |
+| 👥 **Web Dashboard for Sharing** | Create isolated friend accounts in seconds with per-user traffic quotas, expiry dates, and one-click toggle |
+| 🤖 **Beginner-Ready Automation** | One-click script or AI agent deployment with HTTPS panel, firewall, and anti-OOM tuning configured out of the box |
 
 ---
 
