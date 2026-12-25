@@ -9,6 +9,11 @@
 ## 2026-12-25
 
 ### 新增与优化
+- **面向小白全面重写中英文 README 与 GitHub About，并沉淀端口跳跃暗坑 #12（本次提交）**
+  - `README.md`、`README_en.md`：重构顶部导语与核心亮点——用通俗语言突出“买一台便宜海外 VPS 即可 1–2 分钟自建专属节点、告别机场订阅与共享 IP AI 封号、扫码即用、可分享亲友并按人限流”，将专业架构与工程级参数顺延至快速开始之后，同时同步更新 GitHub 仓库 About 描述与主题标签。
+  - `docs/05-ai-pitfalls-and-gates.md`、`docs/02-protocols-and-users.md`：新增踩坑 #12——记录 30s 高频端口跳跃与 Linux `nf_conntrack`（120s UDP 超时）五元组冲突导致桌面端网页间歇性转圈（`stream canceled`），明确推荐默认采用 **`obfs: salamander` + 16 MiB 缓冲 + 单端口 `8443` + `Auto-Fallback`**，端口跳跃保持按需可选。
+- **建立更新记录体系（`9e574ef`）**
+  - 新增 `CHANGELOG.md` 并在 `README.md` 顶部导航加入入口。
 - **HY2 抗移动 5G 限流全栈调优（`4a2156b`）**
   - `scripts/01_vps_init.sh`：写入 `/etc/sysctl.d/99-proxy-tuning.conf`，将 QUIC/HY2 内核 UDP 收发缓冲上限（`net.core.rmem_max` / `wmem_max`）扩容至 `16 MiB`，同时开启 `net.ipv4.tcp_mtu_probing=1` 与 `net.ipv4.tcp_fastopen=3`。
   - `scripts/03_configure_sui_api.py`：默认开启 Hysteria 2 `obfs: salamander`（24 位随机密码，支持 `--no-hy2-obfs` 关闭）；新增 `--hy2-hop-range` / `--hy2-hop-interval` 端口跳跃参数；修正 Brutal 带宽方向默认值（服务端 `up=200 / down=100 Mbps`，客户端 `up=50 / down=200 Mbps` 防 5G 上行突发限流）。
@@ -17,8 +22,6 @@
   - `templates/clash-sub-template.yaml`：新增 `Auto-Fallback`（`type: fallback`，60s 懒惰探活、3000ms 超时切 VLESS，恢复自动切回 HY2），并置顶至 `Proxy` 与 `AI-ISP`。
   - `scripts/04_harden_ufw_and_mem.sh`：新增可选环境变量 `HY2_HOP_RANGE`（如 `20000:50000`），自动放行 UDP 端口段并将 NAT PREROUTING DNAT 规则持久化写入 `/etc/ufw/before.rules` 与 `/etc/ufw/before6.rules`。
   - `docs/04-client-setup-and-ops.md`：补全手机端 Karing 多节点混用自定义代理组与 Clash Mi 原生 `Auto-Fallback` 使用步骤。
-- **建立更新记录体系（本次提交）**
-  - 新增 `CHANGELOG.md` 并在 `README.md` 顶部导航加入入口。
 
 ---
 

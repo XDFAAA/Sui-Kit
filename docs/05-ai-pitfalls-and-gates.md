@@ -19,6 +19,7 @@
 | 9 | Karing 等手机客户端订阅信息标红显示 `... / 0 B` 与 `1970/1/1` | 客户端将 `total=0`（无限）与 `expire=0`（永不过期）按字面渲染为 0 字节与 Unix 0 时间戳 | 为主账号与朋友账号均设置具体的合理流量上限（如 `1024 GB` / `100 GB`）与 VPS 到期日（如 `2027-01-21`） |
 | 10 | 客户端全局脚本仍硬编码同名旧节点，或加全端口直连后受限网 SSH/HTTPS 面板断连（`ERR_CONNECTION_CLOSED` / 超时） | ① 同名硬编码节点用旧密码覆写了新订阅；② 企业防火墙常拦截直连公网非标 SSH（30022）与非标 HTTPS（2095）握手 | 全局脚本彻底移除所有节点定义；使用 `AND` 规则**仅让 `<VPS_IP>:<SUB_PORT>` 走 `DIRECT`**，SSH 与 HTTPS 面板自动走 `Proxy` 穿墙抗丢包 |
 | 11 | 开启 TUN + `fake-ip` 且已在 UI 排除 `10.0.0.0/8`，但个别公司内网业务域名仍打不开 | 该域名（常见于企业多根域 OA/审批流）漏配进内网白名单，系统将其解析为 Clash 虚拟地址 `198.18.x.x` 且由公共 DNS 处理，拿不到真实 `10.x.x.x` 内网 IP | 用 `Resolve-DnsName` 对比系统解析与内网 DNS 确认后，将域名加入全局脚本 `officeDomains`（模板单一数据源自动联动 `DIRECT`、`nameserver-policy` 与 `fake-ip-filter`），双网卡补齐 NRPT，重载后执行 `ipconfig /flushdns` 清缓存 |
+| 12 | 给 HY2 开启端口跳跃（`ports: 20000-50000`）后，电脑端浏览器每隔 30 秒网页加载转圈卡顿 | `s-ui` 下发 Clash YAML 时未携带 `hop-interval`，Mihomo 默认每 30 秒跳端口；客户端复用同一本地 UDP 源端口经 `DNAT -> :8443` 时，与 120 秒未过期的 Linux `nf_conntrack` 五元组冲突，内核被迫每 30 秒重写源端口并触发 QUIC 路径迁移与流取消（`stream canceled by remote`） | 抗运营商 UDP 限流优先使用 **`obfs: salamander` 混淆 + `16 MiB` UDP 缓冲 + 单端口 `8443` + `Auto-Fallback`**；端口跳跃保持**默认关闭**，仅在极少数强制单端口限流环境按需开启 |
 
 ---
 
