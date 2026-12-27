@@ -118,11 +118,11 @@ Import the generated `?format=clash` subscription into **Clash Verge** (desktop)
 
 ## 🎯 Under the Hood (For Power Users)
 
-Most scripts stop at "it connects". This kit turns **12 real-world production pitfalls** into deterministic engineering guardrails:
+Most scripts stop at "it connects". This kit turns **13 real-world production pitfalls** into deterministic engineering guardrails:
 
 | Operational Challenge | Typical Setup | How This Kit Solves It |
 |---|---|---|
-| **High-loss routes & mobile 5G UDP DPI** | Single TCP stalls (`800–1800 ms`); plain HY2 gets throttled by carrier DPI | **HY2 (`obfs: salamander` + 16 MiB kernel UDP buffers + 50/200 Brutal tuning) + VLESS Reality (TCP 443) + `Auto-Fallback`** |
+| **High-loss routes & mobile 5G UDP DPI** | Single TCP stalls (`800–1800 ms`); plain HY2 gets throttled; oversized Brutal caps cause packet-loss storms | **HY2 (`obfs: salamander` + 16 MiB kernel UDP buffers + Adaptive BBR) + VLESS Reality (TCP 443) + `Auto-Fallback`** |
 | **Subscription URL enumeration** | Predictable `/sub/<name>` paths are easily probed | **Randomized prefix `/s_<8-char>/` + 16-char high-entropy user tokens** (`32¹⁶` keyspace); human labels stay in descriptions |
 | **Bandwidth waste & split tunneling** | Raw node links route local traffic overseas | Built-in **Clash YAML template** (`Auto-Fallback` + `AI-ISP` + `GEOSITE,cn` / `GEOIP,CN` direct + `all` auto-expansion) |
 | **Exposed plaintext admin panel** | Default `http://IP:2095/app/` gets scanned constantly | **HTTPS panel + randomized path `/p_<10-char>/` + 20-char password + 120-min session TTL**; subscription port stays HTTP for domainless import |
@@ -190,7 +190,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   Dual protocols, Salamander & Brutal tuning, high-entropy accounts
     ├── 03-security-and-tuning.md      #   HTTPS panel hardening, UFW firewall & 1 GiB memory guide
     ├── 04-client-setup-and-ops.md     #   Windows / iOS (Clash Mi / Karing) setup & day-2 operations
-    └── 05-ai-pitfalls-and-gates.md    #   12 production pitfalls & 6 mandatory verification gates
+    └── 05-ai-pitfalls-and-gates.md    #   13 production pitfalls & 6 mandatory verification gates
 ```
 
 ---

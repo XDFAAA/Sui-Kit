@@ -20,6 +20,7 @@
 | 10 | 客户端全局脚本仍硬编码同名旧节点，或加全端口直连后受限网 SSH/HTTPS 面板断连（`ERR_CONNECTION_CLOSED` / 超时） | ① 同名硬编码节点用旧密码覆写了新订阅；② 企业防火墙常拦截直连公网非标 SSH（30022）与非标 HTTPS（2095）握手 | 全局脚本彻底移除所有节点定义；使用 `AND` 规则**仅让 `<VPS_IP>:<SUB_PORT>` 走 `DIRECT`**，SSH 与 HTTPS 面板自动走 `Proxy` 穿墙抗丢包 |
 | 11 | 开启 TUN + `fake-ip` 且已在 UI 排除 `10.0.0.0/8`，但个别公司内网业务域名仍打不开 | 该域名（常见于企业多根域 OA/审批流）漏配进内网白名单，系统将其解析为 Clash 虚拟地址 `198.18.x.x` 且由公共 DNS 处理，拿不到真实 `10.x.x.x` 内网 IP | 用 `Resolve-DnsName` 对比系统解析与内网 DNS 确认后，将域名加入全局脚本 `officeDomains`（模板单一数据源自动联动 `DIRECT`、`nameserver-policy` 与 `fake-ip-filter`），双网卡补齐 NRPT，重载后执行 `ipconfig /flushdns` 清缓存 |
 | 12 | 给 HY2 开启端口跳跃（`ports: 20000-50000`）后，电脑端浏览器每隔 30 秒网页加载转圈卡顿 | `s-ui` 下发 Clash YAML 时未携带 `hop-interval`，Mihomo 默认每 30 秒跳端口；客户端复用同一本地 UDP 源端口经 `DNAT -> :8443` 时，与 120 秒未过期的 Linux `nf_conntrack` 五元组冲突，内核被迫每 30 秒重写源端口并触发 QUIC 路径迁移与流取消（`stream canceled by remote`） | 抗运营商 UDP 限流优先使用 **`obfs: salamander` 混淆 + `16 MiB` UDP 缓冲 + 单端口 `8443` + `Auto-Fallback`**；端口跳跃保持**默认关闭**，仅在极少数强制单端口限流环境按需开启 |
+| 13 | 将 HY2 带宽调大到 `200–500 Mbps` 后，下载与刷视频反而变慢、首字节变高 | Hysteria 2 Brutal 拥塞控制按设定值硬发包；当设定值远超实际跨海物理带宽（如 `60 Mbps` 线路填 `500 Mbps`）时，大量超发包被中间运营商丢弃，造成重传风暴（实测 `500M Brutal` 仅 `35 Mbps`，远低于 `BBR` 的 `62 Mbps`） | 服务端 HY2 默认开启 **`ignore_client_bandwidth: true`** 且两端留空 `up_mbps`/`down_mbps`，改用 **自适应 BBR**，自动贴合宽带、5G 与晚高峰真实带宽（提速 76%，零超发丢包） |
 
 ---
 

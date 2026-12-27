@@ -6,10 +6,19 @@
 
 ---
 
+## 2026-12-27
+
+### 新增与优化
+- **HY2 默认切至「满血自适应 BBR 模式」并沉淀 Brutal 超发暗坑 #13（本次提交）**
+  - `scripts/03_configure_sui_api.py`：默认开启 `ignore_client_bandwidth: true` 且不写入固定 `up_mbps` / `down_mbps`（走自适应 BBR，仍保留显式传入 `--hy2-server-up`/`--hy2-server-down` 切换 Brutal 的可选能力）。
+  - `docs/02-protocols-and-users.md`、`docs/05-ai-pitfalls-and-gates.md`、`README.md`、`README_en.md`：记录实测对比（Brutal `500M` 超发丢包仅 `35 Mbps` vs 自适应 BBR 达 `62+ Mbps` 提速 76%），完善全栈满血配置（Salamander 混淆 + 16 MiB 内核缓冲 + 自适应 BBR + 单端口 8443 + Auto-Fallback）。
+
+---
+
 ## 2026-12-25
 
 ### 新增与优化
-- **精简优化中英文 README 排版与 GitHub About 文案（本次提交）**
+- **精简优化中英文 README 排版与 GitHub About 文案（`e9c8cfe`）**
   - `README.md`、`README_en.md`：移除顶部反问句改为直给价值陈述，将「核心亮点」从密集长段落改为紧凑易扫读的表格布局，并精炼 GitHub About 简介。
 - **面向小白全面重写中英文 README 与 GitHub About，并沉淀端口跳跃暗坑 #12（`5913b46`）**
   - `README.md`、`README_en.md`：重构顶部导语与核心亮点——用通俗语言突出“买一台便宜海外 VPS 即可 1–2 分钟自建专属节点、告别机场订阅与共享 IP AI 封号、扫码即用、可分享亲友并按人限流”，将专业架构与工程级参数顺延至快速开始之后，同时同步更新 GitHub 仓库 About 描述与主题标签。

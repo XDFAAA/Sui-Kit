@@ -118,11 +118,11 @@ git clone https://github.com/XDFAAA/vps-sui-deploy-kit.git ~/.gemini/config/skil
 
 ## 🎯 底层硬核设计（给进阶用户看）
 
-市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **12 个高频痛点与暗坑** 全部做成了确定性工程兜底：
+市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **13 个高频痛点与暗坑** 全部做成了确定性工程兜底：
 
 | 常见运维痛点 | 传统手工 / 通用脚本 | 本套件的工程级解法 |
 |---|---|---|
-| **跨境晚高峰高丢包 & 移动 5G 限速** | 单一 TCP 丢包延迟飙到 `800–1800 ms`；裸 HY2 易被移动 5G 识别丢包 | **HY2（UDP 8443 + `obfs: salamander` 混淆 + 16 MiB 内核缓冲 + 50/200 合理 Brutal 带宽）为主 + VLESS Reality（TCP 443）兜底 + `Auto-Fallback` 自动容灾** |
+| **跨境晚高峰高丢包 & 移动 5G 限速** | 单一 TCP 丢包延迟飙到 `800–1800 ms`；裸 HY2 易被移动 5G 拦截；Brutal 虚标带宽反致丢包降速 | **HY2（UDP 8443 + `obfs: salamander` 混淆 + `16 MiB` 内核缓冲 + 自适应 BBR）为主 + VLESS Reality（TCP 443）兜底 + `Auto-Fallback` 自动容灾** |
 | **订阅路径易被扫描枚举** | 默认 `/sub/<name>` 极易被猜解或撞库 | **随机订阅前缀 `/s_<8位>/` + 16 位高熵随机 Token**（`32¹⁶` 搜索空间），可读名称仅保存在后台备注字段 |
 | **分流缺失导致流量偷跑与 AI 串 IP** | 裸节点缺少规则，国内大流量误走海外代理 | 内置定制 **Clash 订阅模板**（`Auto-Fallback` + `AI-ISP` 锁死 AI 域名 + 苹果国区/国内游戏 CDN/`GEOSITE,cn`/`GEOIP,CN` 直连 + `all` 自动展开） |
 | **管理后台明文暴露公网** | 默认 `http://IP:2095/app/` 暴露公网、弱密码易被爆破 | 面板自动启用 **HTTPS + 随机路径 `/p_<10位>/` + 20 位强密码 + 120 分钟会话超时**；订阅端口保持 HTTP 保证无域名客户端免证书报错 |
@@ -190,7 +190,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   双协议原理、Salamander 与带宽调优、高熵多用户隔离
     ├── 03-security-and-tuning.md      #   面板 HTTPS/隐蔽路径、UFW 防火墙、1 GiB 内存排障常识
     ├── 04-client-setup-and-ops.md     #   Windows / iOS（Clash Mi / Karing）多端配置与日常运维
-    └── 05-ai-pitfalls-and-gates.md    #   实战踩过的 12 个真实坑点与 6 项交付验收门禁
+    └── 05-ai-pitfalls-and-gates.md    #   实战踩过的 13 个真实坑点与 6 项交付验收门禁
 ```
 
 ---

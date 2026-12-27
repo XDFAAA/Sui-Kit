@@ -176,10 +176,10 @@ def main() -> None:
     parser.add_argument("--hy2-hop-range", default="", help="可选 HY2 端口跳跃范围（如 20000:50000），需配合 UFW DNAT")
     parser.add_argument("--hy2-hop-interval", default="30s", help="HY2 端口跳跃间隔（默认 30s）")
     parser.add_argument("--no-hy2-obfs", action="store_true", help="禁用 HY2 Salamander UDP 混淆（默认开启抗移动 5G DPI）")
-    parser.add_argument("--hy2-server-up", type=int, default=200, help="HY2 服务端上行/客户端下行上限 Mbps（默认 200）")
-    parser.add_argument("--hy2-server-down", type=int, default=100, help="HY2 服务端下行/客户端上行上限 Mbps（默认 100）")
-    parser.add_argument("--hy2-client-up", type=int, default=50, help="HY2 客户端协商上行上限 Mbps（默认 50，防 5G 突发限流）")
-    parser.add_argument("--hy2-client-down", type=int, default=200, help="HY2 客户端协商下行上限 Mbps（默认 200）")
+    parser.add_argument("--hy2-server-up", type=int, default=0, help="可选 Brutal 服务端上行上限 Mbps（默认 0 = 自适应 BBR，实测更快且防超发丢包）")
+    parser.add_argument("--hy2-server-down", type=int, default=0, help="可选 Brutal 服务端下行上限 Mbps（默认 0 = 自适应 BBR）")
+    parser.add_argument("--hy2-client-up", type=int, default=0, help="可选 Brutal 客户端上行上限 Mbps（默认 0 = 自适应 BBR）")
+    parser.add_argument("--hy2-client-down", type=int, default=0, help="可选 Brutal 客户端下行上限 Mbps（默认 0 = 自适应 BBR）")
     parser.add_argument("--vless-port", type=int, default=443)
     parser.add_argument("--tmp-hy2-port", type=int, default=8444)
     parser.add_argument("--hy2-sni", default="bing.com")
@@ -266,14 +266,18 @@ def main() -> None:
         hy2_obfs_cfg = {"type": "salamander", "password": hy2_obfs_pwd}
 
     def build_hy2_inbound(tag: str, port: int) -> dict:
+        use_brutal = args.hy2_server_up > 0 or args.hy2_server_down > 0
         out_json = {
             "type": "hysteria2",
             "tag": tag,
             "server": args.vps_ip,
             "server_port": port,
-            "up_mbps": args.hy2_client_up,
-            "down_mbps": args.hy2_client_down,
         }
+        if use_brutal:
+            if args.hy2_client_up > 0:
+                out_json["up_mbps"] = args.hy2_client_up
+            if args.hy2_client_down > 0:
+                out_json["down_mbps"] = args.hy2_client_down
         if hy2_obfs_cfg:
             out_json["obfs"] = hy2_obfs_cfg
         if args.hy2_hop_range:
@@ -285,13 +289,16 @@ def main() -> None:
             "enable": True,
             "listen": "::",
             "listen_port": port,
-            "up_mbps": args.hy2_server_up,
-            "down_mbps": args.hy2_server_down,
-            "ignore_client_bandwidth": False,
+            "ignore_client_bandwidth": not use_brutal,
             "tls_id": hy2_tls_id,
             "addrs": [{"server": args.vps_ip, "server_port": port, "remark": ""}],
             "out_json": out_json,
         }
+        if use_brutal:
+            if args.hy2_server_up > 0:
+                payload["up_mbps"] = args.hy2_server_up
+            if args.hy2_server_down > 0:
+                payload["down_mbps"] = args.hy2_server_down
         if hy2_obfs_cfg:
             payload["obfs"] = hy2_obfs_cfg
         return payload
