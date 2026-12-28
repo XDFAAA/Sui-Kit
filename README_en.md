@@ -183,6 +183,7 @@ vps-sui-deploy-kit/
 │   ├── 03_configure_sui_api.py        #   Idempotent s-ui API orchestrator (Salamander, Reality, isolated panel cert)
 │   ├── 04_harden_ufw_and_mem.sh       #   UFW minimal allowlist (SSH first, idempotent port-hop cleanup) + GOMEMLIMIT
 │   ├── 05_backup_restore.sh           #   Encrypted s-ui DB/cert backup & seamless cross-VPS migration helper
+│   ├── win_claude_proxy_guard.ps1     #   Full proxy config audit + Claude safe-launch & NRPT kill-switch guard
 │   └── win_dns_leak_guard.ps1         #   Windows one-click DNS leak check & dual-NIC SMHNR toggle helper
 ├── templates/                         # 100% sanitized templates
 │   ├── clash-sub-template.yaml        #   s-ui "Settings -> Clash Subscription" anti-DNS-leak & Auto-Fallback YAML
@@ -240,7 +241,7 @@ In **Clients**, click the **QR Code icon → Subscription → Clash Subscription
 <summary><b>6. How does this kit prevent DNS leaks for Claude / AI, and does a new VPS deploy it automatically?</b></summary>
 
 - **Automatic on every new VPS**: Running `deploy.sh` or the AI `SKILL.md` workflow automatically injects the anti-DNS-leak Clash template (`respect-rules: true`, overseas DoH `1.1.1.1`/`8.8.8.8`, `nameserver-policy` for CN/private, and `sniffer`) into `s-ui` and checks it during post-deploy self-test.
-- **One-time client setup**: On Windows, single-NIC users enable **Strict Route** + `any:53,tcp://any:53` in Clash Verge TUN settings; dual-NIC corporate users keep Strict Route off and run `scripts/win_dns_leak_guard.ps1 -DisableSMHNR`. Verify anytime with `scripts/win_dns_leak_guard.ps1 -Check` (details in [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)).
+- **One-time client setup**: On Windows, single-NIC users enable **Strict Route** + `any:53,tcp://any:53` in Clash Verge TUN settings; dual-NIC corporate users keep Strict Route off and run `scripts/win_dns_leak_guard.ps1 -DisableSMHNR`. For full-stack config audits, multi-subscription / shared-airport switching, and pre-flight Claude launch protection (blocking bare connections or unsupported regions like HK/CN), use `scripts/win_claude_proxy_guard.ps1` (details in [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)).
 
 </details>
 

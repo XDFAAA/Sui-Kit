@@ -16,16 +16,32 @@ function main(config) {
 
   config.ipv6 = false;
 
-  // 若当前订阅已定义 AI-ISP 组则直接复用；否则兜底指向 Proxy 或当前节点列表
+  // 若当前订阅已定义 AI-ISP 组则直接复用；否则兼容第三方共享机场，自动剔除流量公告假节点与港澳俄等 AI 禁区节点，优先置顶美/日/新合规节点
   const aiGroupName = "AI-ISP";
   config["proxy-groups"] = config["proxy-groups"] || [];
   if (!config["proxy-groups"].some((g) => g.name === aiGroupName)) {
     const hasProxy = config["proxy-groups"].some((g) => g.name === "Proxy");
-    const proxyNames = (config.proxies || []).map((p) => p.name);
+    const allProxyNames = (config.proxies || []).map((p) => p.name);
+    const infoNodeRe = /剩余流量|距离下次|套餐到期|官网|网址|过期|流量重置|订阅|群组|客服/i;
+    const bannedRegionRe = /香港|\bHK\b|Hong\s*Kong|澳门|\bMO\b|Macao|Macau|中国|大陆|\bCN\b|俄罗斯|\bRU\b|Russia|伊朗|\bIR\b|朝鲜|\bKP\b/i;
+    const tier1UsRe = /美国|\bUS\b|United\s*States|盐湖城|洛杉矶|圣何塞|西雅图|凤凰城|硅谷|纽约|芝加哥/i;
+    const tier2SafeRe = /日本|\bJP\b|Japan|东京|大阪|新加坡|\bSG\b|Singapore|英国|\bUK\b|德国|\bDE\b/i;
+
+    const realNodes = allProxyNames.filter((n) => !infoNodeRe.test(n));
+    const safeNodes = realNodes.filter((n) => !bannedRegionRe.test(n));
+    const candidateNodes = safeNodes.length > 0 ? safeNodes : (realNodes.length > 0 ? realNodes : allProxyNames);
+    const sortedCandidates = [
+      ...candidateNodes.filter((n) => tier1UsRe.test(n)),
+      ...candidateNodes.filter((n) => !tier1UsRe.test(n) && tier2SafeRe.test(n)),
+      ...candidateNodes.filter((n) => !tier1UsRe.test(n) && !tier2SafeRe.test(n))
+    ];
+
     config["proxy-groups"].unshift({
       name: aiGroupName,
       type: "select",
-      proxies: hasProxy ? ["Proxy", ...proxyNames] : (proxyNames.length ? proxyNames : ["DIRECT"])
+      proxies: hasProxy
+        ? ["Proxy", ...sortedCandidates]
+        : (sortedCandidates.length ? sortedCandidates : ["DIRECT"])
     });
   }
 

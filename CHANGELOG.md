@@ -9,6 +9,10 @@
 ## 2026-12-28
 
 ### 新增与优化
+- **新增高复用全量代理配置体检与 Claude 安全启动/防裸连守护脚本（兼容第三方共享机场多订阅切换）**
+  - `scripts/win_claude_proxy_guard.ps1`：新增 100% 脱敏通用的 Windows 全量配置体检与 Claude 防风控门禁脚本（UTF-8 BOM 中文版）——覆盖代理内核进程、TUN 虚拟网卡实时 Up 状态、当前激活订阅名称、运行模式防 `direct`、策略组选路防香港/假节点、`clash-verge.yaml` 防泄露与国内免假 IP 完整性、双网卡 SMHNR/内网排除/NRPT/浏览器安全 DNS 联动、出口地区禁区（`CN`/`HK`/`MO`/`RU`）硬拦截、独享主力 IP（`-PreferredIps`）vs 第三方共享机场（`-AllowSharedAirport`）智能识别、2 秒极速预检安全启动（`-LaunchClaude`）、桌面快捷方式生成（`-CreateDesktopShortcut`）及可选系统级 NRPT 防裸连物理保险丝（`-EnableKillSwitch` / `-DisableKillSwitch`）。
+  - `templates/clash-verge-global-script.js`：优化切换到无 `AI-ISP`/`Proxy` 组的第三方共享机场时的自动建组逻辑——自动剔除流量/官网公告假节点及港澳陆俄等 AI 禁区节点，按「美国优先 → 日/新/英/德次之」智能置顶合规节点。
+  - `README.md`、`README_en.md`、`docs/06-dns-leak-protection.md`：同步补充全量体检、多机场混用与安全启动门禁指南。
 - **全面安全加固、API 幂等重构、端口跳跃清理修复与无缝换机备份脚本**
   - `scripts/03_configure_sui_api.py`：为 HTTPS 面板签发与 HY2（`8443/udp`）完全独立的随机 CN 自签证书（`panel.crt`/`panel.key`），切断 `2095` 与 `8443` 证书 SHA256 指纹关联；所有新签或复用的 `.key` 私钥强制收敛 `0600` 权限；将 TLS、入站、用户与随机路径改为基于 `/api/load` 的幂等创建/更新；为 OpenSSL X25519 DER 解析补充严格 ASN.1 OID 前缀与字节长度断言；新增 `--tz` 时区参数、`SUI_ADMIN_PASS` 环境变量传密（防 `/proc/<pid>/cmdline` 暴露）、`--panel-listen` 本地绑定支持及 `--no-restart` 防双重重启竞态。
   - `scripts/04_harden_ufw_and_mem.sh`：修复 `HY2_HOP_RANGE` 向 `/etc/ufw/before6.rules` 注入 `*nat` 导致无 `ip6table_nat` 内核模块机器 `ufw reload` 失败的缺陷；关闭端口跳跃重跑时自动清理历史 DNAT 块与 `Hysteria2-PortHopping` 放行规则；新增 `PANEL_LOCAL_ONLY=1` 可选面板零公网暴露模式；将 `pgrep` 改为 10 秒轮询等待单 PID 就绪。

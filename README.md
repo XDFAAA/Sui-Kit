@@ -183,6 +183,7 @@ vps-sui-deploy-kit/
 │   ├── 03_configure_sui_api.py        #   s-ui API 幂等编排（Salamander/Reality/双入站/多用户/独立面板证书加固）
 │   ├── 04_harden_ufw_and_mem.sh       #   UFW 最小端口放行（先放行 SSH，双向幂等端口跳跃清理）+ GOMEMLIMIT
 │   ├── 05_backup_restore.sh           #   s-ui 状态加密备份与换新 VPS 一键免换订阅无缝搬家脚本
+│   ├── win_claude_proxy_guard.ps1     #   Windows 全量代理配置体检 + Claude 防忘开/防串禁区安全启动守护脚本
 │   └── win_dns_leak_guard.ps1         #   Windows 一键 DNS 泄露体检与双网卡 SMHNR 关闭/回滚脚本
 ├── templates/                         # 100% 脱敏模板
 │   ├── clash-sub-template.yaml        #   s-ui「设置 -> Clash 订阅」防 DNS 泄露、嗅探与 Auto-Fallback 模板
@@ -240,7 +241,7 @@ vps-sui-deploy-kit/
 <summary><b>6. 用 Claude / AI 如何彻底防止 DNS 泄露？买新 VPS 要重配吗？</b></summary>
 
 - **买新 VPS 时 100% 自动配置服务端**：运行 `deploy.sh` 或交给 AI 部署时，已自动写入带 `respect-rules: true`、海外 DoH（`1.1.1.1`/`8.8.8.8`）与 `sniffer` 的防 DNS 泄露订阅模板。
-- **客户端一次配好永久有效**：单网卡 Windows 在 Clash Verge 虚拟网卡设置中开启「严格路由」并填 `any:53,tcp://any:53`；双网卡办公电脑保持关闭「严格路由」并运行 `scripts/win_dns_leak_guard.ps1 -DisableSMHNR` 关闭 SMHNR；随时用 `scripts/win_dns_leak_guard.ps1 -Check` 一键验漏。完整原理、逐项配置与 Claude 防封指南见 [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)。
+- **客户端一次配好永久有效**：单网卡 Windows 在 Clash Verge 虚拟网卡设置中开启「严格路由」并填 `any:53,tcp://any:53`；双网卡办公电脑保持关闭「严格路由」并运行 `scripts/win_dns_leak_guard.ps1 -DisableSMHNR` 关闭 SMHNR；日常多订阅/第三方共享机场混用时，可用 `scripts/win_claude_proxy_guard.ps1` 一键全量配置体检、用 `-LaunchClaude` 作为防忘开代理/防误踩香港禁区的安全启动门禁（亦支持 `-EnableKillSwitch` 开启系统级防裸连锁）。完整原理、逐项配置与 Claude 防封指南见 [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)。
 
 </details>
 

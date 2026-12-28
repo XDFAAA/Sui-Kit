@@ -116,6 +116,24 @@ powershell -ExecutionPolicy Bypass -File .\scripts\win_dns_leak_guard.ps1 -Check
 3. `bash.ws` 返回的解析器列表中，**不再出现中国大陆/港澳/台湾运营商 DNS**，全部为海外加密 DNS（如美国 Google / Cloudflare），脚本打印绿色 **`[通过]`**；
 4. 双网卡办公用户额外核对公司内网网页与 OA 能正常打开。
 
+### 进阶：多订阅 / 第三方共享机场混用全量体检与防忘开代理安全门禁（`win_claude_proxy_guard.ps1`）
+
+如果你经常在自建节点与多个第三方共享机场订阅之间切换捣鼓配置，担心**忘开代理、TUN 被关、误踩机场默认香港（HK）禁区节点、或换订阅后防泄露配置失效**，直接使用全功能守护脚本：
+
+```powershell
+# 1. 全量 6 大维度 20+ 项配置深度体检（兼容任意自建或第三方共享机场）
+powershell -ExecutionPolicy Bypass -File .\scripts\win_claude_proxy_guard.ps1 -Check
+
+# 2. 2秒预检安全启动 Claude（忘开代理/误选香港禁区直接弹窗拦截；可选 -PreferredIps 设定主力独享 IP 防忘切回，或加 -AllowSharedAirport 允许合规地区共享机场直通）
+powershell -ExecutionPolicy Bypass -File .\scripts\win_claude_proxy_guard.ps1 -LaunchClaude -AllowSharedAirport
+
+# 3. 可选：在桌面生成「安全启动 Claude」与「代理全量配置体检」快捷图标
+powershell -ExecutionPolicy Bypass -File .\scripts\win_claude_proxy_guard.ps1 -CreateDesktopShortcut
+
+# 4. 可选（管理员）：开启系统级 NRPT 防裸连物理保险丝（忘开 Clash/TUN 或出差港澳连酒店 Wi-Fi 时底层阻断裸连，不影响任何其他网站，-DisableKillSwitch 一键卸载）
+powershell -ExecutionPolicy Bypass -File .\scripts\win_claude_proxy_guard.ps1 -EnableKillSwitch
+```
+
 ---
 
 ## 六、Claude / AI 防封与多人共享、换 VPS 搬家规范
