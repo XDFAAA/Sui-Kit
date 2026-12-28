@@ -75,8 +75,8 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
    - 随机化 `webPath`（`/p_<10位>/`）与 `subPath`（`/s_<8位>/`），同步更新 `subURI`；
    - 所有用户 `name` 使用 16 位高熵随机字符串，人类称呼写入 `desc`；
    - 主账号与朋友账号均设置具体合理 `volume`（如套餐总量或朋友限额）与 `expiry`（如 VPS 到期日时间戳），避免 Karing 等客户端把 `0` 显示成红色 `0 B / 1970/1/1`。
-2. **面板 HTTPS 与强凭据**：
-   - 仅给面板开启 HTTPS（`webCertFile=/etc/sing-box/hy2.crt`、`webKeyFile=/etc/sing-box/hy2.key`），**订阅端口保持 HTTP** 保证无域名客户端开箱即用；
+2. **面板 HTTPS（独立证书解耦指纹）与强凭据**：
+   - 仅给面板开启 HTTPS（使用独立签发的 `webCertFile=/etc/sing-box/panel.crt`、`webKeyFile=/etc/sing-box/panel.key`，与 `8443` HY2 证书解耦指纹，且所有 `.key` 私钥强制 `0600` 权限），**订阅端口保持 HTTP** 保证无域名客户端开箱即用；
    - 管理员改为随机用户名 + 20 位大小写/数字/符号混合强密码；`sessionMaxAge=120`（2 小时）。
 3. **防火墙与 Go 内存保护（`scripts/04_harden_ufw_and_mem.sh`）**：
    - 安装 `ufw`，设置 `default deny incoming`、`default allow outgoing`，先精确放行 `<SSH_PORT>/tcp`、`443/tcp`、`8443/udp`、`2095/tcp`、`2096/tcp`，再 `ufw --force enable`；
@@ -107,3 +107,4 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
 - 多端客户端配置与场景选节点：`docs/04-client-setup-and-ops.md`
 - 历史实战踩坑清单（执行前必读）：`docs/05-ai-pitfalls-and-gates.md`
 - DNS 防泄露原理、单/双网卡清单与 Claude 防封指南：`docs/06-dns-leak-protection.md`
+- 状态加密备份与换机免换订阅搬家脚本：`scripts/05_backup_restore.sh`

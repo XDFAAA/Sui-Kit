@@ -9,6 +9,13 @@
 ## 2026-12-28
 
 ### 新增与优化
+- **全面安全加固、API 幂等重构、端口跳跃清理修复与无缝换机备份脚本**
+  - `scripts/03_configure_sui_api.py`：为 HTTPS 面板签发与 HY2（`8443/udp`）完全独立的随机 CN 自签证书（`panel.crt`/`panel.key`），切断 `2095` 与 `8443` 证书 SHA256 指纹关联；所有新签或复用的 `.key` 私钥强制收敛 `0600` 权限；将 TLS、入站、用户与随机路径改为基于 `/api/load` 的幂等创建/更新；为 OpenSSL X25519 DER 解析补充严格 ASN.1 OID 前缀与字节长度断言；新增 `--tz` 时区参数、`SUI_ADMIN_PASS` 环境变量传密（防 `/proc/<pid>/cmdline` 暴露）、`--panel-listen` 本地绑定支持及 `--no-restart` 防双重重启竞态。
+  - `scripts/04_harden_ufw_and_mem.sh`：修复 `HY2_HOP_RANGE` 向 `/etc/ufw/before6.rules` 注入 `*nat` 导致无 `ip6table_nat` 内核模块机器 `ufw reload` 失败的缺陷；关闭端口跳跃重跑时自动清理历史 DNAT 块与 `Hysteria2-PortHopping` 放行规则；新增 `PANEL_LOCAL_ONLY=1` 可选面板零公网暴露模式；将 `pgrep` 改为 10 秒轮询等待单 PID 就绪。
+  - `scripts/05_backup_restore.sh`：新增 `s-ui` 状态一致性热备（支持 `AES-256-CBC + PBKDF2` 加密）与换新 VPS 一键恢复并批量替换公网 IP（`--new-ip`）脚本，实现亲友免换随机订阅链接无缝搬家。
+  - `deploy.sh`、`scripts/02_install_sui.sh`：新增 `prompt_read` 兼容 `curl ... | bash`（自动读取 `/dev/tty`）与 `NONINTERACTIVE=1` 免交互部署；将 `SUB_BODY_FILE` 纳入 `trap EXIT` 强制擦除；`02_install_sui.sh` 增加 `SUI_VERSION` 版本锁定与 `bash -n` 预检。
+  - `templates/clash-sub-template.yaml`、`templates/clash-verge-global-script.js`、`scripts/win_dns_leak_guard.ps1`：将本地 `sniffer` 的 TLS/QUIC 嗅探端口从 `[443, 8443]` 收敛为标准目标端口 `[443]`；Windows 体检脚本支持自动探测便携版 Clash Verge 路径，并为 `Resolve-DnsName` 增加 `-DnsOnly` 排除本地 `hosts`/LLMNR 干扰。
+  - `.gitignore`、`SKILL.md`、`README.md`、`README_en.md`、`docs/02-protocols-and-users.md`、`docs/03-security-and-tuning.md`、`docs/06-dns-leak-protection.md`：修正 `02-protocols-and-users.md` 过时的国内 DoH 与双代理组描述，强化 `.gitignore` 私有配置文件防误提交规则，并同步双语文档。
 - **修复 Windows 一键体检脚本闪退隐患并全面汉化（UTF-8 BOM）**
   - `scripts/win_dns_leak_guard.ps1`：改为全简体中文报告并以 UTF-8 with BOM 保存（避免 Windows PowerShell 5.1 中文编码语法错）；修复 `curl.exe` 异常与非 JSON 响应导致的崩溃退出，新增实时探测进度、微信真实 IP vs Claude Fake-IP 分流校验、全段 `try/catch/finally` 兜底及右键独立弹窗防闪退等待（提供 `-NoPause` 给命令行自动化调用）。
   - `.gitattributes`、`docs/06-dns-leak-protection.md`：为 `.ps1` 规范换行并补充右键运行指引。

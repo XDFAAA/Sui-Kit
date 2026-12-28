@@ -73,6 +73,31 @@ function Invoke-CurlSafe {
     }
 }
 
+function Find-ClashVergeConfig {
+    $candidates = New-Object System.Collections.Generic.List[string]
+    if ($env:APPDATA) {
+        $candidates.Add((Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev\clash-verge.yaml'))
+        $candidates.Add((Join-Path $env:APPDATA 'clash-verge\clash-verge.yaml'))
+    }
+    try {
+        $procs = Get-Process -Name 'clash-verge*', 'verge-mihomo*', 'mihomo*' -ErrorAction SilentlyContinue
+        foreach ($p in $procs) {
+            if ($p.Path) {
+                $exeDir = Split-Path -Parent $p.Path
+                $candidates.Add((Join-Path $exeDir 'data\clash-verge.yaml'))
+                $candidates.Add((Join-Path (Split-Path -Parent $exeDir) 'data\clash-verge.yaml'))
+            }
+        }
+    } catch {}
+
+    foreach ($c in ($candidates | Select-Object -Unique)) {
+        if ($c -and (Test-Path $c)) {
+            return $c
+        }
+    }
+    return (Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev\clash-verge.yaml')
+}
+
 try {
     if ($DisableSMHNR) {
         if (-not (Test-IsAdmin)) {
@@ -128,11 +153,11 @@ try {
         }
 
         Write-Host "=== 2. Clash Verge 当前生效配置快照 ===" -ForegroundColor Cyan
-        $cfgPath = Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev\clash-verge.yaml'
+        $cfgPath = Find-ClashVergeConfig
         if (Test-Path $cfgPath) {
             $raw = Get-Content $cfgPath -Raw -Encoding UTF8
             $hasRespect = $raw -match '(?m)^\s*respect-rules:\s*true\b'
-            $hasSniffer = $raw -match '(?m)^sniffer:\s*$'
+            $hasSniffer = $raw -match '(?m)^sniffer:\s*(#.*)?$'
             $hasCnFilter = $raw -match 'geosite:cn'
             $strictMatch = [regex]::Match($raw, '(?m)^\s*strict-route:\s*(true|false)\b')
             $strictVal = if ($strictMatch.Success) { $strictMatch.Groups[1].Value } else { '未检测到' }
@@ -156,7 +181,7 @@ try {
             @{ Domain = 'api.anthropic.com';   Expect = 'FakeIP'; Label = 'Claude API（应返回 198.18.x.x 假 IP）' }
         )
         foreach ($item in $dnsChecks) {
-            $res = Resolve-DnsName $item.Domain -Type A -ErrorAction SilentlyContinue |
+            $res = Resolve-DnsName $item.Domain -Type A -DnsOnly -ErrorAction SilentlyContinue |
                 Where-Object { $_.QueryType -eq 'A' } |
                 Select-Object -First 1
             $ip = if ($res) { $res.IPAddress } else { '解析失败' }
@@ -185,7 +210,7 @@ try {
         $testId = Get-Random -Minimum 1000000 -Maximum 9999999
         for ($i = 1; $i -le 6; $i++) {
             Write-Host -NoNewline "`r正在发送随机海外域名探测包 ($i/6)..."
-            $null = Invoke-CurlSafe -CurlArgs @('-s', '-o', 'NUL', '--max-time', '5', "http://${i}.${testId}.bash.ws/")
+            $null = Invoke-CurlSafe -CurlArgs @('-s', '-o', 'NUL', '--connect-timeout', '2', '--max-time', '3', "http://${i}.${testId}.bash.ws/")
         }
         Write-Host "`r正在拉取 bash.ws 权威解析器报告...    "
 

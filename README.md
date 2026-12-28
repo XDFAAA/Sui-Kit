@@ -179,9 +179,10 @@ vps-sui-deploy-kit/
 ├── CHANGELOG.md                       # 完整版本更新记录
 ├── scripts/                           # 模块化脚本（均通过语法校验，强制 LF 换行）
 │   ├── 01_vps_init.sh                 #   BBR + fq、16 MiB QUIC UDP 缓冲、MTU 探测、1 GB Swap、tmux ops
-│   ├── 02_install_sui.sh              #   安全安装 s-ui（热切模式防误杀现有手工 sing-box）
-│   ├── 03_configure_sui_api.py        #   s-ui API 全自动编排（Salamander/Reality/双入站/多用户/HTTPS 加固）
-│   ├── 04_harden_ufw_and_mem.sh       #   UFW 最小端口放行（先放行 SSH 防锁死，支持可选端口跳跃）+ GOMEMLIMIT
+│   ├── 02_install_sui.sh              #   安全安装 s-ui（热切模式防误杀现有手工 sing-box，支持版本锁定）
+│   ├── 03_configure_sui_api.py        #   s-ui API 幂等编排（Salamander/Reality/双入站/多用户/独立面板证书加固）
+│   ├── 04_harden_ufw_and_mem.sh       #   UFW 最小端口放行（先放行 SSH，双向幂等端口跳跃清理）+ GOMEMLIMIT
+│   ├── 05_backup_restore.sh           #   s-ui 状态加密备份与换新 VPS 一键免换订阅无缝搬家脚本
 │   └── win_dns_leak_guard.ps1         #   Windows 一键 DNS 泄露体检与双网卡 SMHNR 关闭/回滚脚本
 ├── templates/                         # 100% 脱敏模板
 │   ├── clash-sub-template.yaml        #   s-ui「设置 -> Clash 订阅」防 DNS 泄露、嗅探与 Auto-Fallback 模板
@@ -209,7 +210,7 @@ vps-sui-deploy-kit/
 <details>
 <summary><b>2. 首次打开 HTTPS 管理面板时浏览器提示「不安全 / 证书风险」正常吗？</b></summary>
 
-**完全正常。** 面板 `2095` 端口复用了自签 ECDSA 证书加密浏览器到服务器之间的登录密码传输（防止在公共网络被明文嗅探），点 **「高级 → 继续前往」** 即可。订阅端口 `2096` 特意保持 HTTP，确保手机和电脑客户端在无域名环境下直接拉取订阅不报证书错。
+**完全正常。** 面板 `2095` 端口使用独立签发的自签 ECDSA 证书加密浏览器到服务器之间的登录密码传输（防止在公共网络被明文嗅探，同时与 `8443` 代理端口证书解耦指纹防全网测绘关联），点 **「高级 → 继续前往」** 即可。订阅端口 `2096` 特意保持 HTTP，确保手机和电脑客户端在无域名环境下直接拉取订阅不报证书错。
 
 </details>
 

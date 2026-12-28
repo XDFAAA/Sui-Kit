@@ -46,8 +46,8 @@
 | `subRemarkPrefix` | `"false"` | 节点名直接等于入站 `tag`，不拼接多余前缀 |
 
 配合 `templates/clash-sub-template.yaml` 后，每个用户的订阅链接（特别是带 `?format=clash` 后缀）都会自动生成包含：
-- 禁用 IPv6 + 国内 DoH DNS（`doh.pub` / `dns.alidns.com`）；
-- `Proxy`（`all` + `DIRECT`）与 `AI-ISP`（`all`）双代理组；
+- 禁用 IPv6 + 防 DNS 泄露体系（默认海外加密 DoH `1.1.1.1` / `8.8.8.8` + `respect-rules: true`，仅 `geosite:cn,private` 走阿里/腾讯国内 DoH，且 `fake-ip-filter` 放行全量国内域名直返真实 IP 防软件卡顿）+ `sniffer` 域名嗅探；
+- `Auto-Fallback`（自动容灾，默认优先 HY2、超时 3 秒切 VLESS）、`Proxy`（`Auto-Fallback` + `all` + `DIRECT`）与 `AI-ISP`（`Auto-Fallback` + `all`）三策略组；
 - Claude / ChatGPT / Gemini 全部锁死 `AI-ISP`，局域网与 `GEOSITE,cn` / `GEOIP,CN` 自动直连。
 
 ---

@@ -7,10 +7,11 @@
 ## 1. `s-ui` 面板安全加固清单（`03_configure_sui_api.py --harden` 已自动包含）
 
 1. **隐藏面板路径（`webPath`）**：将默认 `/app/` 替换为 `/p_<10位随机>/`，阻断全网针对默认后台路径的自动化扫描（旧 `/app/` 返回 `404`）。
-2. **仅面板开启 HTTPS，订阅保持 HTTP**：
-   - `webCertFile=/etc/sing-box/hy2.crt`、`webKeyFile=/etc/sing-box/hy2.key`：管理后台 `2095` 强制走 TLS 加密，防止在公司网或公共 WiFi 登录时明文暴露密码（首次访问浏览器点「高级 → 继续前往」即可）；
+2. **仅面板开启 HTTPS（独立证书解耦指纹），订阅保持 HTTP**：
+   - `webCertFile=/etc/sing-box/panel.crt`、`webKeyFile=/etc/sing-box/panel.key`：管理后台 `2095` 强制走 TLS 加密，且**使用与 HY2（`8443/udp`）完全独立的随机 CN 自签证书**（私钥权限强制 `0600`），切断全网测绘引擎（Censys / Shodan / FOFA）通过相同证书 SHA256 指纹关联识别代理节点与后台端口的路径；
+   - 可选极致隐蔽模式：传入 `--panel-listen 127.0.0.1` 与 `PANEL_LOCAL_ONLY=1`，让 `2095` 仅绑定本地回环且不在 UFW 对公网放行，日常通过 `ssh -L 2095:127.0.0.1:2095` 隧道零暴露访问；
    - `subCertFile=""`、`subKeyFile=""`：订阅端口 `2096` 保持 HTTP，保证手机/电脑代理客户端在无域名环境下无需跳过证书校验即可拉取订阅。
-   - *(进阶：若后续配置了独立域名与 Let's Encrypt 正规证书，可将面板与订阅均升级为无警告 HTTPS。)*
+   - *(进阶：若后续配置了独立域名与 Let's Encrypt 正规证书，可将面板与订阅均升级为无警告 HTTPS，避免直连刷新订阅时在运营商链路暴露明文订阅路径。)*
 3. **高强度管理员凭据**：随机用户名（`ops_<6位>`）+ 20 位大小写/数字/符号混合强密码；交付后建议用户直接在网页「管理员」处改为仅本人知晓的密码。
 4. **会话自动过期（`sessionMaxAge`）**：设为 `120`（注意 `s-ui` 源码中单位为**分钟**，即 2 小时自动过期），配合 `Secure` + `HttpOnly` + `SameSite=Strict` Cookie 防护。
 
@@ -45,3 +46,19 @@ SSH_PORT=<SSH_PORT> HY2_PORT=8443 VLESS_PORT=443 PANEL_PORT=2095 SUB_PORT=2096 \
 - **切勿盲目执行 `drop_caches`**：手动清理页缓存只会让云商面板数字暂时变低，反而降低磁盘读取性能。
 - **保留 `fail2ban`**：若系统自带 `fail2ban-server`（约占 40 MiB），建议保留以防 SSH 暴力破解。
 - **VPS 初始 `root` 密码与自动续费**：首次登录后务必手动执行 `passwd` 修改初始 `root` 密码，并在云商后台按需关闭自动续费。
+
+---
+
+## 4. 状态加密备份与换机无缝搬家（`scripts/05_backup_restore.sh`）
+
+多用户场景下若 VPS 损坏或月付到期换机，重新随机生成订阅会导致所有亲友客户端失联。使用内置备份恢复脚本可 **100% 保留所有用户的随机订阅路径、Token、流量统计与节点密钥**：
+
+```bash
+# 1. 在原 VPS 一键打包备份（可选 --encrypt 使用 AES-256-CBC + PBKDF2 密码加密）
+BACKUP_PASSPHRASE='你的备份密码' bash scripts/05_backup_restore.sh backup --encrypt
+
+# 2. 在新 VPS 安装好基础环境与 s-ui 后，一键恢复并自动将入站/订阅 IP 替换为新机公网 IP
+BACKUP_PASSPHRASE='你的备份密码' bash scripts/05_backup_restore.sh restore \
+  --in /root/sui-backup-YYYYMMDD-HHMMSS.tar.gz.enc \
+  --new-ip <NEW_VPS_IP>
+```

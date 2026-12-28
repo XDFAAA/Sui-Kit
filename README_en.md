@@ -179,9 +179,10 @@ vps-sui-deploy-kit/
 ├── CHANGELOG.md                       # Full version history
 ├── scripts/                           # Modular, syntax-checked deployment scripts (LF enforced)
 │   ├── 01_vps_init.sh                 #   BBR + fq, 16 MiB QUIC UDP buffers, MTU probing, 1 GB Swap, tmux ops
-│   ├── 02_install_sui.sh              #   Safe s-ui install (guards running sing-box on hot-swap)
-│   ├── 03_configure_sui_api.py        #   s-ui API orchestrator (Salamander, Reality, dual inbounds, hardening)
-│   ├── 04_harden_ufw_and_mem.sh       #   UFW minimal allowlist (SSH first, optional port hopping) + GOMEMLIMIT
+│   ├── 02_install_sui.sh              #   Safe s-ui install (guards running sing-box on hot-swap, version pin support)
+│   ├── 03_configure_sui_api.py        #   Idempotent s-ui API orchestrator (Salamander, Reality, isolated panel cert)
+│   ├── 04_harden_ufw_and_mem.sh       #   UFW minimal allowlist (SSH first, idempotent port-hop cleanup) + GOMEMLIMIT
+│   ├── 05_backup_restore.sh           #   Encrypted s-ui DB/cert backup & seamless cross-VPS migration helper
 │   └── win_dns_leak_guard.ps1         #   Windows one-click DNS leak check & dual-NIC SMHNR toggle helper
 ├── templates/                         # 100% sanitized templates
 │   ├── clash-sub-template.yaml        #   s-ui "Settings -> Clash Subscription" anti-DNS-leak & Auto-Fallback YAML
@@ -209,7 +210,7 @@ vps-sui-deploy-kit/
 <details>
 <summary><b>2. Why does the browser show a certificate warning on the HTTPS panel?</b></summary>
 
-Expected behavior. Port `2095` reuses the self-signed ECDSA certificate to encrypt admin logins in transit. Click **Advanced → Proceed**. Port `2096` intentionally stays HTTP so Clash clients without a custom domain can import subscriptions cleanly.
+Expected behavior. Port `2095` uses a dedicated self-signed ECDSA certificate (decoupled from the `8443` HY2 certificate fingerprint to prevent internet-wide scanner correlation) to encrypt admin logins in transit. Click **Advanced → Proceed**. Port `2096` intentionally stays HTTP so Clash clients without a custom domain can import subscriptions cleanly.
 
 </details>
 
