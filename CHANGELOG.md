@@ -9,6 +9,9 @@
 ## 2026-12-28
 
 ### 新增与优化
+- **修复 Windows 一键体检脚本闪退隐患并全面汉化（UTF-8 BOM）**
+  - `scripts/win_dns_leak_guard.ps1`：改为全简体中文报告并以 UTF-8 with BOM 保存（避免 Windows PowerShell 5.1 中文编码语法错）；修复 `curl.exe` 异常与非 JSON 响应导致的崩溃退出，新增实时探测进度、微信真实 IP vs Claude Fake-IP 分流校验、全段 `try/catch/finally` 兜底及右键独立弹窗防闪退等待（提供 `-NoPause` 给命令行自动化调用）。
+  - `.gitattributes`、`docs/06-dns-leak-protection.md`：为 `.ps1` 规范换行并补充右键运行指引。
 - **优化 `fake-ip-filter` 一劳永逸放行全量国内域名（`geosite:cn` / `geosite:private`）并沉淀暗坑 #15**
   - `templates/clash-sub-template.yaml`、`templates/clash-verge-global-script.js`：在 `dns.fake-ip-filter` 中加入 `"geosite:private"` 与 `"geosite:cn"`（一次覆盖 11 万+ 国内软件/网站直返真实 IP，彻底根治关 SMHNR 后微信等国内 App 拿 Fake-IP 卡顿问题，无需逐个手工加白名单；所有海外域名仍严格走 Fake-IP 防泄露）；将更稳的阿里 DoH 置于腾讯 DoH 之前，并在 `sniffer.skip-domain` 中跳过微信域名。
   - `docs/05-ai-pitfalls-and-gates.md`、`docs/06-dns-leak-protection.md`、`README.md`、`README_en.md`：新增踩坑 #15 并同步双语说明。

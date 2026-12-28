@@ -101,18 +101,20 @@
 
 ---
 
-## 五、一键实测验收（确认零 DNS 泄露）
+## 五、一键实测验收（确认零 DNS 泄露 + 国内 App 不卡顿）
 
-在仓库目录打开普通 PowerShell，运行只读体检脚本：
+- **最简单用法（防闪退）**：在资源管理器找到 `scripts/win_dns_leak_guard.ps1`，直接 **右键 → 使用 PowerShell 运行**（全简体中文报告，跑完会自动停住等待按回车关闭，不会闪退）。
+- **命令行用法**：在仓库目录打开普通 PowerShell 运行（如需自动化不暂停，可追加 `-NoPause`）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\win_dns_leak_guard.ps1 -Check
 ```
 
 **合格标准**：
-1. `claude.ai` 出口 IP 与地区（如 `loc=US`）与你的 VPS 一致；
-2. `bash.ws` 返回的 `type: "dns"` 解析器列表中，**不再出现中国大陆运营商（电信/联通/移动）或物理网卡手动配置的 DNS（如台湾中华电信）**，仅出现海外 DNS（如 Cloudflare / Google / VPS 同地区解析器）；
-3. 双网卡办公用户额外核对公司内网网页与 OA 能正常打开。
+1. `short.weixin.qq.com` 等国内软件域名返回**真实国内 IP**，`claude.ai` / `api.anthropic.com` 返回 **`198.18.x.x` Fake-IP**；
+2. `claude.ai` 出口 IP 与地区（如 `loc=US`）与你的 VPS 一致；
+3. `bash.ws` 返回的解析器列表中，**不再出现中国大陆/港澳/台湾运营商 DNS**，全部为海外加密 DNS（如美国 Google / Cloudflare），脚本打印绿色 **`[通过]`**；
+4. 双网卡办公用户额外核对公司内网网页与 OA 能正常打开。
 
 ---
 
