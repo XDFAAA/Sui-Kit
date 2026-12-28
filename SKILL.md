@@ -92,10 +92,10 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
 
 1. **旧默认路径已封死**：`https://<VPS_IP>:<PANEL_PORT>/app/` 返回 `404`；`http://<VPS_IP>:<SUB_PORT>/sub/me` 返回 `404`；随机前缀拼猜测名 `/s_xxxx/me` 返回 `400`。
 2. **新面板 HTTPS 登录成功**：`curl -k -X POST https://<VPS_IP>:<PANEL_PORT>/<webPath>api/login` 带 `Origin`/`Referer` 返回 `{"success":true}`。
-3. **所有新订阅返回 `200 OK`**：带 `User-Agent: clash-verge/v2.0`（或 `?format=clash`）拉取每个用户链接，核查 `Subscription-Userinfo` 流量/到期值正确，且 `proxies` 节点名无重复拼接、`proxy-groups` 均含双节点。
+3. **所有新订阅返回 `200 OK` 且注入防 DNS 泄露**：带 `User-Agent: clash-verge/v2.0`（或 `?format=clash`）拉取每个用户链接，核查 `Subscription-Userinfo` 流量/到期值正确，`proxies` 节点名无重复拼接、`proxy-groups` 均含双节点，且包含 `respect-rules: true` 与 `sniffer:`。
 4. **防火墙规则核验**：`ufw status verbose` 为 `Status: active` 且仅包含规划的 5 个放行端口。
 5. **运行时内存与环境变量核验**：`tr '\0' '\n' < /proc/$(pgrep -x sui)/environ | grep GOMEMLIMIT` 输出 `GOMEMLIMIT=384MiB`；`swapon --show` 显示 `1G` Swap 生效；`journald` drop-in 已加载。
-6. **连通性核验**：客户端导入主订阅，HY2 与 VLESS 双节点均有延迟回显，AI 流量命中 `AI-ISP`，国内流量命中 `DIRECT`。
+6. **连通性与防 DNS 泄露核验**：客户端导入主订阅，HY2 与 VLESS 双节点均有延迟回显，AI 流量命中 `AI-ISP`，国内流量命中 `DIRECT`；Windows 端可运行 `scripts/win_dns_leak_guard.ps1 -Check` 确认零国内 DNS 泄露（详见 `docs/06-dns-leak-protection.md`）。
 
 ---
 
@@ -106,3 +106,4 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
 - 面板加固、UFW 与内存排障：`docs/03-security-and-tuning.md`
 - 多端客户端配置与场景选节点：`docs/04-client-setup-and-ops.md`
 - 历史实战踩坑清单（执行前必读）：`docs/05-ai-pitfalls-and-gates.md`
+- DNS 防泄露原理、单/双网卡清单与 Claude 防封指南：`docs/06-dns-leak-protection.md`

@@ -118,13 +118,13 @@ Import the generated `?format=clash` subscription into **Clash Verge** (desktop)
 
 ## 🎯 Under the Hood (For Power Users)
 
-Most scripts stop at "it connects". This kit turns **13 real-world production pitfalls** into deterministic engineering guardrails:
+Most scripts stop at "it connects". This kit turns **14 real-world production pitfalls** into deterministic engineering guardrails:
 
 | Operational Challenge | Typical Setup | How This Kit Solves It |
 |---|---|---|
 | **High-loss routes & mobile 5G UDP DPI** | Single TCP stalls (`800–1800 ms`); plain HY2 gets throttled; oversized Brutal caps cause packet-loss storms | **HY2 (`obfs: salamander` + 16 MiB kernel UDP buffers + Adaptive BBR) + VLESS Reality (TCP 443) + `Auto-Fallback`** |
 | **Subscription URL enumeration** | Predictable `/sub/<name>` paths are easily probed | **Randomized prefix `/s_<8-char>/` + 16-char high-entropy user tokens** (`32¹⁶` keyspace); human labels stay in descriptions |
-| **Bandwidth waste & split tunneling** | Raw node links route local traffic overseas | Built-in **Clash YAML template** (`Auto-Fallback` + `AI-ISP` + `GEOSITE,cn` / `GEOIP,CN` direct + `all` auto-expansion) |
+| **Bandwidth waste, split-tunneling & DNS leaks** | Raw links route local traffic overseas; domestic-only DNS leaks overseas queries | Built-in **Clash YAML template** (`Auto-Fallback` + `AI-ISP` + **`respect-rules` anti-DNS-leak & `sniffer`** + `GEOSITE,cn` / `GEOIP,CN` direct + single/dual-NIC Windows guide) |
 | **Exposed plaintext admin panel** | Default `http://IP:2095/app/` gets scanned constantly | **HTTPS panel + randomized path `/p_<10-char>/` + 20-char password + 120-min session TTL**; subscription port stays HTTP for domainless import |
 | **1 GiB VPS memory stability** | Unbounded logs & lazy Go GC risk OOM | **1 GB Swap** + **`journald` caps (`16M`/`30M`)** + upgrade-safe **`GOMEMLIMIT=384MiB`** systemd drop-in |
 | **Mobile client false-red quota badges** | `total=0` / `expire=0` renders as red `0 B / 1970/1/1` in Karing | Explicit per-account quota and VPS expiry date configured by default |
@@ -181,16 +181,18 @@ vps-sui-deploy-kit/
 │   ├── 01_vps_init.sh                 #   BBR + fq, 16 MiB QUIC UDP buffers, MTU probing, 1 GB Swap, tmux ops
 │   ├── 02_install_sui.sh              #   Safe s-ui install (guards running sing-box on hot-swap)
 │   ├── 03_configure_sui_api.py        #   s-ui API orchestrator (Salamander, Reality, dual inbounds, hardening)
-│   └── 04_harden_ufw_and_mem.sh       #   UFW minimal allowlist (SSH first, optional port hopping) + GOMEMLIMIT
+│   ├── 04_harden_ufw_and_mem.sh       #   UFW minimal allowlist (SSH first, optional port hopping) + GOMEMLIMIT
+│   └── win_dns_leak_guard.ps1         #   Windows one-click DNS leak check & dual-NIC SMHNR toggle helper
 ├── templates/                         # 100% sanitized templates
-│   ├── clash-sub-template.yaml        #   s-ui "Settings -> Clash Subscription" YAML template with Auto-Fallback
-│   └── clash-verge-global-script.js   #   Windows Clash Verge pure rule-overlay script
+│   ├── clash-sub-template.yaml        #   s-ui "Settings -> Clash Subscription" anti-DNS-leak & Auto-Fallback YAML
+│   └── clash-verge-global-script.js   #   Windows Clash Verge pure rule-overlay & anti-DNS-leak script
 └── docs/                              # Step-by-step manuals (Chinese)
     ├── 01-vps-bootstrap-and-sui.md    #   Bootstrap, tmux ops, fresh install vs zero-downtime hot-swap
     ├── 02-protocols-and-users.md      #   Dual protocols, Salamander & Brutal tuning, high-entropy accounts
     ├── 03-security-and-tuning.md      #   HTTPS panel hardening, UFW firewall & 1 GiB memory guide
     ├── 04-client-setup-and-ops.md     #   Windows / iOS (Clash Mi / Karing) setup & day-2 operations
-    └── 05-ai-pitfalls-and-gates.md    #   13 production pitfalls & 6 mandatory verification gates
+    ├── 05-ai-pitfalls-and-gates.md    #   14 production pitfalls & 6 mandatory verification gates
+    └── 06-dns-leak-protection.md      #   DNS leak protection guide, single/dual-NIC checklist & Claude safety
 ```
 
 ---
@@ -230,6 +232,14 @@ Hypervisor dashboards count Linux page cache (`buff/cache`) as "used". Check `fr
 <summary><b>5. How are multi-user subscriptions isolated and revoked?</b></summary>
 
 In **Clients**, click the **QR Code icon → Subscription → Clash Subscription** to copy an account's `?format=clash` link. Because both the subscription prefix and each client identifier are high-entropy random strings, accounts cannot be enumerated. To revoke a leaked link, regenerate that client's name in the panel.
+
+</details>
+
+<details>
+<summary><b>6. How does this kit prevent DNS leaks for Claude / AI, and does a new VPS deploy it automatically?</b></summary>
+
+- **Automatic on every new VPS**: Running `deploy.sh` or the AI `SKILL.md` workflow automatically injects the anti-DNS-leak Clash template (`respect-rules: true`, overseas DoH `1.1.1.1`/`8.8.8.8`, `nameserver-policy` for CN/private, and `sniffer`) into `s-ui` and checks it during post-deploy self-test.
+- **One-time client setup**: On Windows, single-NIC users enable **Strict Route** + `any:53,tcp://any:53` in Clash Verge TUN settings; dual-NIC corporate users keep Strict Route off and run `scripts/win_dns_leak_guard.ps1 -DisableSMHNR`. Verify anytime with `scripts/win_dns_leak_guard.ps1 -Check` (details in [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)).
 
 </details>
 

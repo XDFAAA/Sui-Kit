@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-28
+
+### 新增与优化
+- **新增独立 DNS 防泄露专题文档、Windows 一键体检/SMHNR 助手脚本，并升级全端防 DNS 泄露与暗坑 #14**
+  - `docs/06-dns-leak-protection.md`：独立新增零基础 DNS/DoH/53 端口/防泄露原理解析、订阅模板逐块说明、买新 VPS 一键复现边界、单/双网卡 Windows 配置清单及 Claude 防封与换机搬家指南。
+  - `scripts/win_dns_leak_guard.ps1`：新增 Windows 一键只读 DNS 泄露体检（`-Check`）与双网卡 SMHNR 一键关闭/回滚脚本（`-DisableSMHNR` / `-RestoreSMHNR`）。
+  - `deploy.sh`、`SKILL.md`：交付自检阶段新增 `respect-rules: true` 与 `sniffer:` 注入校验，确保新 VPS 一键部署开箱自带防 DNS 泄露模板。
+  - `templates/clash-sub-template.yaml`、`templates/clash-verge-global-script.js`：将 DNS 升级为 `respect-rules: true` + `proxy-server-nameserver` + `direct-nameserver` + 默认海外加密 DNS（`1.1.1.1`/`8.8.8.8`）+ `nameserver-policy`（仅将 `geosite:cn,private` 与公司内网域名交给国内/内网 DNS），并默认开启 `sniffer` 域名嗅探（严格遵守不写 `config.tun.*` 红线）。
+  - `docs/04-client-setup-and-ops.md`、`docs/05-ai-pitfalls-and-gates.md`、`README.md`、`README_en.md`：新增踩坑 #14、补齐单/双网卡防泄露速查、FAQ #6 与多人共享防连坐规范。
+
+---
+
 ## 2026-12-27
 
 ### 新增与优化

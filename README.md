@@ -118,13 +118,13 @@ git clone https://github.com/XDFAAA/vps-sui-deploy-kit.git ~/.gemini/config/skil
 
 ## 🎯 底层硬核设计（给进阶用户看）
 
-市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **13 个高频痛点与暗坑** 全部做成了确定性工程兜底：
+市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **14 个高频痛点与暗坑** 全部做成了确定性工程兜底：
 
 | 常见运维痛点 | 传统手工 / 通用脚本 | 本套件的工程级解法 |
 |---|---|---|
 | **跨境晚高峰高丢包 & 移动 5G 限速** | 单一 TCP 丢包延迟飙到 `800–1800 ms`；裸 HY2 易被移动 5G 拦截；Brutal 虚标带宽反致丢包降速 | **HY2（UDP 8443 + `obfs: salamander` 混淆 + `16 MiB` 内核缓冲 + 自适应 BBR）为主 + VLESS Reality（TCP 443）兜底 + `Auto-Fallback` 自动容灾** |
 | **订阅路径易被扫描枚举** | 默认 `/sub/<name>` 极易被猜解或撞库 | **随机订阅前缀 `/s_<8位>/` + 16 位高熵随机 Token**（`32¹⁶` 搜索空间），可读名称仅保存在后台备注字段 |
-| **分流缺失导致流量偷跑与 AI 串 IP** | 裸节点缺少规则，国内大流量误走海外代理 | 内置定制 **Clash 订阅模板**（`Auto-Fallback` + `AI-ISP` 锁死 AI 域名 + 苹果国区/国内游戏 CDN/`GEOSITE,cn`/`GEOIP,CN` 直连 + `all` 自动展开） |
+| **分流缺失导致流量偷跑、AI 串 IP 与 DNS 泄露** | 裸节点缺少规则，国内流量误走海外；或本地全用国内 DNS 触发海外域名 DNS 泄露 | 内置定制 **Clash 订阅模板**（`Auto-Fallback` + `AI-ISP` 锁死 AI + **`respect-rules` 防 DNS 泄露与 `sniffer` 嗅探** + 国内直连 + 单/双网卡 Windows 防漏指引） |
 | **管理后台明文暴露公网** | 默认 `http://IP:2095/app/` 暴露公网、弱密码易被爆破 | 面板自动启用 **HTTPS + 随机路径 `/p_<10位>/` + 20 位强密码 + 120 分钟会话超时**；订阅端口保持 HTTP 保证无域名客户端免证书报错 |
 | **1 GiB 小内存 VPS 长期运行易 OOM** | 无 Swap、日志膨胀、Go GC 滞后易杀进程 | **1 GB Swap** + **`journald` 限额（16M/30M）** + 升级不覆盖的 systemd drop-in **`GOMEMLIMIT=384MiB`** |
 | **移动端订阅信息误报红字** | `total=0` / `expire=0` 在 Karing 等客户端显示红色 `0 B / 1970/1/1` | 默认为各账号写入**明确流量配额与 VPS 到期日**，客户端准确展示剩余流量 |
@@ -181,16 +181,18 @@ vps-sui-deploy-kit/
 │   ├── 01_vps_init.sh                 #   BBR + fq、16 MiB QUIC UDP 缓冲、MTU 探测、1 GB Swap、tmux ops
 │   ├── 02_install_sui.sh              #   安全安装 s-ui（热切模式防误杀现有手工 sing-box）
 │   ├── 03_configure_sui_api.py        #   s-ui API 全自动编排（Salamander/Reality/双入站/多用户/HTTPS 加固）
-│   └── 04_harden_ufw_and_mem.sh       #   UFW 最小端口放行（先放行 SSH 防锁死，支持可选端口跳跃）+ GOMEMLIMIT
+│   ├── 04_harden_ufw_and_mem.sh       #   UFW 最小端口放行（先放行 SSH 防锁死，支持可选端口跳跃）+ GOMEMLIMIT
+│   └── win_dns_leak_guard.ps1         #   Windows 一键 DNS 泄露体检与双网卡 SMHNR 关闭/回滚脚本
 ├── templates/                         # 100% 脱敏模板
-│   ├── clash-sub-template.yaml        #   s-ui「设置 -> Clash 订阅」分流与 Auto-Fallback 模板
-│   └── clash-verge-global-script.js   #   Windows Clash Verge 纯规则叠加脚本模板
+│   ├── clash-sub-template.yaml        #   s-ui「设置 -> Clash 订阅」防 DNS 泄露、嗅探与 Auto-Fallback 模板
+│   └── clash-verge-global-script.js   #   Windows Clash Verge 纯规则叠加与防 DNS 泄露脚本模板
 └── docs/                              # 分阶段深度手册与避坑圣经
     ├── 01-vps-bootstrap-and-sui.md    #   VPS 初始化、tmux 同屏围观、全新安装 vs 零中断热切换
     ├── 02-protocols-and-users.md      #   双协议原理、Salamander 与带宽调优、高熵多用户隔离
     ├── 03-security-and-tuning.md      #   面板 HTTPS/隐蔽路径、UFW 防火墙、1 GiB 内存排障常识
     ├── 04-client-setup-and-ops.md     #   Windows / iOS（Clash Mi / Karing）多端配置与日常运维
-    └── 05-ai-pitfalls-and-gates.md    #   实战踩过的 13 个真实坑点与 6 项交付验收门禁
+    ├── 05-ai-pitfalls-and-gates.md    #   实战踩过的 14 个真实坑点与 6 项交付验收门禁
+    └── 06-dns-leak-protection.md      #   DNS 防泄露大白话原理、单/双网卡清单、新 VPS 一键复现与 Claude 防封指南
 ```
 
 ---
@@ -230,6 +232,14 @@ vps-sui-deploy-kit/
 <summary><b>5. 多用户订阅如何隔离、分发与作废？</b></summary>
 
 在左侧 **「用户管理」** 点击该行的 **二维码（QrCode）图标 →「订阅」→ 向下滚动点「Clash 订阅」** 即可一键复制带 `?format=clash` 的专属链接。因为订阅前缀与每个用户名称均为高熵随机字符串，各账号完全隔离且不可枚举；若链接不慎泄露，在后台重新随机生成该用户名称即可令旧链接立即作废。
+
+</details>
+
+<details>
+<summary><b>6. 用 Claude / AI 如何彻底防止 DNS 泄露？买新 VPS 要重配吗？</b></summary>
+
+- **买新 VPS 时 100% 自动配置服务端**：运行 `deploy.sh` 或交给 AI 部署时，已自动写入带 `respect-rules: true`、海外 DoH（`1.1.1.1`/`8.8.8.8`）与 `sniffer` 的防 DNS 泄露订阅模板。
+- **客户端一次配好永久有效**：单网卡 Windows 在 Clash Verge 虚拟网卡设置中开启「严格路由」并填 `any:53,tcp://any:53`；双网卡办公电脑保持关闭「严格路由」并运行 `scripts/win_dns_leak_guard.ps1 -DisableSMHNR` 关闭 SMHNR；随时用 `scripts/win_dns_leak_guard.ps1 -Check` 一键验漏。完整原理、逐项配置与 Claude 防封指南见 [docs/06-dns-leak-protection.md](docs/06-dns-leak-protection.md)。
 
 </details>
 

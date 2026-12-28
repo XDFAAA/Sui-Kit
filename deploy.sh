@@ -14,7 +14,7 @@
 #   1. BBR + fq、1 GB Swap、journald 日志限额、tmux ops 同屏运维会话
 #   2. 安装官方 s-ui 面板（sing-box 内核）
 #   3. 自动签发自签 HY2 证书与全新 VLESS Reality X25519 密钥对
-#   4. 写入 Clash 分流模板（AI 分流 + 国内直连）、建双入站、建高熵防串号多用户
+#   4. 写入 Clash 防 DNS 泄露与分流模板（AI 分流 + 国内直连 + 嗅探）、建双入站、建高熵防串号多用户
 #   5. 面板全套安全加固（随机路径、HTTPS 面板、20 位强密码、120 分钟超时）
 #   6. UFW 5 端口最小放行（先放行 SSH 防锁死）+ s-ui GOMEMLIMIT=384MiB 内存软上限
 # ==============================================================================
@@ -163,8 +163,15 @@ OLD_PANEL_CODE="$(curl -k -s -o /dev/null -w '%{http_code}' "https://127.0.0.1:$
 echo "    旧默认面板路径 /app/ 返回: HTTP ${OLD_PANEL_CODE} (期望 404)"
 if [[ -n "$FIRST_SUB" ]]; then
   LOCAL_SUB="${FIRST_SUB/$VPS_IP/127.0.0.1}"
-  SUB_CODE="$(curl -s -o /dev/null -w '%{http_code}' -A 'clash-verge/v2.0' "$LOCAL_SUB" || echo 'ERR')"
+  SUB_BODY_FILE="$(mktemp /tmp/vps-sui-sub-check.XXXXXX)"
+  SUB_CODE="$(curl -s -o "$SUB_BODY_FILE" -w '%{http_code}' -A 'clash-verge/v2.0' "$LOCAL_SUB" || echo 'ERR')"
   echo "    新 Clash 订阅拉取测试: HTTP ${SUB_CODE} (期望 200)"
+  if grep -q 'respect-rules: true' "$SUB_BODY_FILE" && grep -q '^sniffer:' "$SUB_BODY_FILE"; then
+    echo "    防 DNS 泄露与域名嗅探校验: PASS (respect-rules=true, sniffer 已注入)"
+  else
+    echo "    [WARN] 新订阅未检测到 respect-rules 或 sniffer，请检查模板配置"
+  fi
+  rm -f "$SUB_BODY_FILE"
 fi
 
 echo ""
@@ -172,6 +179,7 @@ echo "================================================================="
 echo "  全部部署与自检完成！"
 echo "  - 请妥善保存上方打印的 HTTPS 面板地址、管理员密码与各订阅链接"
 echo "  - 面板首次打开有自签证书提示，点「高级 -> 继续前往」即可"
+echo "  - 订阅已内置防 DNS 泄露与域名嗅探（客户端设置与一键自检见 docs/06-dns-leak-protection.md）"
 echo "  - 查看/修改全局分流规则：面板左侧「设置」-> 顶部「Clash 订阅」"
 echo "  - 随时可执行 tmux attach -t ops 进入持久化运维终端"
 echo "================================================================="

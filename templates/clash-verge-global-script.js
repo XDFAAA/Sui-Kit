@@ -125,40 +125,75 @@ function main(config) {
   // 若有内网短主机名映射，可在此追加：
   // config.hosts = { ...config.hosts, "<SHORT_HOST>": "<FQDN_HOST>" };
 
-  const dns = config.dns || (config.dns = {});
-  if (!dns.enable) {
-    dns.enable = true;
-    dns["enhanced-mode"] = dns["enhanced-mode"] || "fake-ip";
-    dns["fake-ip-range"] = dns["fake-ip-range"] || "198.18.0.1/16";
-    dns["default-nameserver"] = dns["default-nameserver"] || ["223.5.5.5", "119.29.29.29"];
-    dns.nameserver = dns.nameserver || [
-      "https://doh.pub/dns-query",
-      "https://dns.alidns.com/dns-query"
-    ];
-  }
-  dns.ipv6 = false;
+  // 防 DNS 泄露配置：海外/未知域名通过代理走 DoH，国内与公司内网分流直连解析
+  const domesticDns = [
+    "https://doh.pub/dns-query",
+    "https://dns.alidns.com/dns-query"
+  ];
+  const foreignDns = [
+    "https://1.1.1.1/dns-query",
+    "https://8.8.8.8/dns-query"
+  ];
 
+  const prevDns = config.dns || {};
+  const prevPolicy = prevDns["nameserver-policy"] || {};
+  const prevFilter = prevDns["fake-ip-filter"] || [];
+
+  const nameserverPolicy = {
+    ...prevPolicy,
+    "geosite:cn,private": domesticDns
+  };
   if (officeDns.length > 0 && officeDomains.length > 0) {
-    dns["nameserver-policy"] = { ...dns["nameserver-policy"] };
     for (const domain of officeDomains) {
-      dns["nameserver-policy"][domain] = officeDns;
+      nameserverPolicy[domain] = officeDns;
     }
   }
 
-  if (dns["enhanced-mode"] === "fake-ip") {
-    const mode = dns["fake-ip-filter-mode"] || "blacklist";
-    const current = dns["fake-ip-filter"] || [];
-    if (mode === "blacklist") {
-      dns["fake-ip-filter"] = [
-        ...new Set([
-          "*.lan",
-          "*.local",
-          ...officeDomains,
-          ...current
-        ])
-      ];
-    }
-  }
+  config.dns = {
+    ...prevDns,
+    enable: true,
+    ipv6: false,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-range": prevDns["fake-ip-range"] || "198.18.0.1/16",
+    "fake-ip-filter-mode": "blacklist",
+    "fake-ip-filter": [
+      ...new Set([
+        "*.lan",
+        "*.local",
+        ...officeDomains,
+        "+.msftconnecttest.com",
+        "+.msftncsi.com",
+        "time.*.com",
+        "ntp.*.com",
+        "+.stun.*.*",
+        "+.stun.*.*.*",
+        "localhost.ptlogin2.qq.com",
+        ...prevFilter
+      ])
+    ],
+    "respect-rules": true,
+    "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+    "proxy-server-nameserver": domesticDns,
+    "direct-nameserver": domesticDns,
+    nameserver: foreignDns,
+    "nameserver-policy": nameserverPolicy
+  };
+
+  // 开启域名嗅探（识别缓存 IP 背后的真实域名，跳过公司内网域）
+  config.sniffer = {
+    enable: true,
+    "parse-pure-ip": true,
+    sniff: {
+      HTTP: { ports: [80, "8080-8880"], "override-destination": true },
+      TLS: { ports: [443, 8443] },
+      QUIC: { ports: [443, 8443] }
+    },
+    "skip-domain": [
+      "Mijia Cloud",
+      "+.push.apple.com",
+      ...officeDomains
+    ]
+  };
 
   return config;
 }

@@ -4,7 +4,7 @@
 
 ---
 
-## 一、11 个真实踩坑与根治方案
+## 一、14 个真实踩坑与根治方案
 
 | # | 踩坑现象 | 根因定位 | 根治方案（已固化进脚本） |
 |---|---|---|---|
@@ -21,6 +21,7 @@
 | 11 | 开启 TUN + `fake-ip` 且已在 UI 排除 `10.0.0.0/8`，但个别公司内网业务域名仍打不开 | 该域名（常见于企业多根域 OA/审批流）漏配进内网白名单，系统将其解析为 Clash 虚拟地址 `198.18.x.x` 且由公共 DNS 处理，拿不到真实 `10.x.x.x` 内网 IP | 用 `Resolve-DnsName` 对比系统解析与内网 DNS 确认后，将域名加入全局脚本 `officeDomains`（模板单一数据源自动联动 `DIRECT`、`nameserver-policy` 与 `fake-ip-filter`），双网卡补齐 NRPT，重载后执行 `ipconfig /flushdns` 清缓存 |
 | 12 | 给 HY2 开启端口跳跃（`ports: 20000-50000`）后，电脑端浏览器每隔 30 秒网页加载转圈卡顿 | `s-ui` 下发 Clash YAML 时未携带 `hop-interval`，Mihomo 默认每 30 秒跳端口；客户端复用同一本地 UDP 源端口经 `DNAT -> :8443` 时，与 120 秒未过期的 Linux `nf_conntrack` 五元组冲突，内核被迫每 30 秒重写源端口并触发 QUIC 路径迁移与流取消（`stream canceled by remote`） | 抗运营商 UDP 限流优先使用 **`obfs: salamander` 混淆 + `16 MiB` UDP 缓冲 + 单端口 `8443` + `Auto-Fallback`**；端口跳跃保持**默认关闭**，仅在极少数强制单端口限流环境按需开启 |
 | 13 | 将 HY2 带宽调大到 `200–500 Mbps` 后，下载与刷视频反而变慢、首字节变高 | Hysteria 2 Brutal 拥塞控制按设定值硬发包；当设定值远超实际跨海物理带宽（如 `60 Mbps` 线路填 `500 Mbps`）时，大量超发包被中间运营商丢弃，造成重传风暴（实测 `500M Brutal` 仅 `35 Mbps`，远低于 `BBR` 的 `62 Mbps`） | 服务端 HY2 默认开启 **`ignore_client_bandwidth: true`** 且两端留空 `up_mbps`/`down_mbps`，改用 **自适应 BBR**，自动贴合宽带、5G 与晚高峰真实带宽（提速 76%，零超发丢包） |
+| 14 | 出口 IP 已是纯净美国原生 IP 且开了 TUN + `fake-ip`，但 DNS 泄露检测仍暴露中国电信/物理网卡 DNS，增加 Claude 等 AI 风控风险 | ① Clash `dns.nameserver` 仅配国内 DoH 且未开 `respect-rules: true`，未命中域名白名单的海外请求落到末尾 `GEOIP,CN` 时被迫走国内 DNS 解析；② Windows 默认开启 SMHNR（智能多宿主名称解析），双网卡且 `strict-route: false` 时系统并发向物理网卡 DNS 发包 | 订阅模板与全局脚本统一升级为 **`respect-rules: true` + `proxy-server-nameserver` + 默认海外 DoH（`1.1.1.1`/`8.8.8.8`）+ `nameserver-policy` 仅将 `geosite:cn,private` 交给国内 DoH + 开启 `sniffer`**；Windows 单网卡用户开启 TUN 严格路由，双网卡公司内网用户保持关闭严格路由并关闭 Windows SMHNR |
 
 ---
 
@@ -39,7 +40,7 @@ curl -k -s -w "\nHTTP:%{http_code}\n" -X POST "https://<VPS_IP>:<PANEL_PORT><WEB
   --data-urlencode "user=<ADMIN_USER>" \
   --data-urlencode "pass=<ADMIN_PASS>"
 
-# 3. 每个用户新 Clash 订阅返回 HTTP 200，核查 Subscription-Userinfo、proxies 与 proxy-groups
+# 3. 每个用户新 Clash 订阅返回 HTTP 200，核查 Subscription-Userinfo、proxies、proxy-groups 与防 DNS 泄露段（respect-rules / sniffer）
 curl -i -s -A "clash-verge/v2.0" "http://<VPS_IP>:<SUB_PORT><SUB_PATH><USER_TOKEN>?format=clash"
 
 # 4. UFW 防火墙状态为 active 且仅含 5 个放行端口
@@ -50,5 +51,6 @@ tr '\0' '\n' < /proc/$(pgrep -x sui)/environ | grep '^GOMEMLIMIT='
 swapon --show
 free -h
 
-# 6. 客户端双节点测通：HY2 与 VLESS 均有延迟，AI 流量命中 AI-ISP，国内流量命中 DIRECT
+# 6. 客户端双节点测通与零 DNS 泄露核验：HY2 与 VLESS 均有延迟，AI 命中 AI-ISP，国内命中 DIRECT；
+#    Windows 端运行 powershell -ExecutionPolicy Bypass -File .\scripts\win_dns_leak_guard.ps1 -Check 确认无国内 DNS 泄露
 ```

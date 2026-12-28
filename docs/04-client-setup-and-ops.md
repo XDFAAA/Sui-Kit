@@ -41,6 +41,20 @@
      ```
      若前者返回 `198.18.x.x`（Fake-IP）而后者返回 `10.x.x.x`，说明该域名漏配。只需将其后缀（如 `"+.<CORP_DOMAIN_2>"`）加入全局扩展脚本的 `officeDomains`（模板会自动联动生成 `DIRECT` 规则、`nameserver-policy` 与 `fake-ip-filter`），双网卡场景再补一条对应的 Windows NRPT 规则；重载配置后执行 `ipconfig /flushdns` 清除旧 Fake-IP 缓存即可恢复。
 
+4. **防 DNS 泄露配置（降低 Claude / AI 风控，按单网卡 vs 双网卡区分）**：
+   完整原理解析、配置清单与买新 VPS 一键复现指南详见 **[06. DNS 防泄露原理、配置清单与 Claude 防封指南](06-dns-leak-protection.md)**。核心步骤速查：
+   - **订阅与脚本**：`templates/clash-sub-template.yaml` 与 `templates/clash-verge-global-script.js` 均已内置 `respect-rules: true`、`proxy-server-nameserver`、海外 DoH（`1.1.1.1`/`8.8.8.8`）、`nameserver-policy` 与 `sniffer`；
+   - **普通单网卡用户**：在 Clash Verge **「设置 → 虚拟网卡模式（齿轮）」** 开启 **「严格路由（Strict Route）」**，并将 **DNS 劫持** 设为 `any:53,tcp://any:53`；
+   - **双网卡办公用户**：**保持「严格路由 = 关闭」**（防止截断公司内网），DNS 劫持设为 `any:53,tcp://any:53`，排除 `10.0.0.0/8`，并用管理员 PowerShell 运行一键脚本关闭 Windows SMHNR（可随时 `-RestoreSMHNR` 回滚）：
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\win_dns_leak_guard.ps1 -DisableSMHNR
+     ```
+   - **一键自检验证**（确认无国内/物理网卡 DNS 泄露）：
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\win_dns_leak_guard.ps1 -Check
+     ```
+   - Chrome / Edge 建议关闭「使用安全 DNS（DoH）」。
+
 ---
 
 ## 2. iOS / 手机端（Karing 或 Clash Mi）
@@ -89,4 +103,4 @@
   4. **流量 / 到期**：填具体 GB 上限（如 `100`）与 VPS 到期日（避免 Karing 显示红色 `1970/1/1`）；
   5. 保存后点击该行操作栏的 **二维码（QrCode）图标 →「订阅」→ 向下滚动点「Clash 订阅」** 即可一键复制专属链接。
 - **一键停用 / 改额度 / 清零流量**：在「用户管理」列表直接拨动「启用」开关，或点「编辑」修改流量/重置统计。
-- **共享使用规范**：仅分发对应子账号的专属 Clash 订阅链接；建议仅用于合规日常访问与 AI 使用，避免 BT 下载或扫描爬虫，保护原生 ISP IP 纯净度。
+- **共享使用规范（防止连坐封号）**：仅分发对应子账号的专属 Clash 订阅链接（严禁二次转分享给陌生人）；多人共用同一 VPS 出口 IP 时，约定仅正常使用合规个人 AI 账号，**禁止拿该节点批量注册新号、禁止跑高并发自动化/采集/中转脚本或 BT 下载**，保护原生 ISP 静态 IP 纯净度。
