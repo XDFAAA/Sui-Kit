@@ -125,10 +125,10 @@ function main(config) {
   // 若有内网短主机名映射，可在此追加：
   // config.hosts = { ...config.hosts, "<SHORT_HOST>": "<FQDN_HOST>" };
 
-  // 防 DNS 泄露配置：海外/未知域名通过代理走 DoH，国内与公司内网分流直连解析
+  // 防 DNS 泄露配置：海外/未知域名通过代理走 DoH；全量国内与私有域通过 geosite:cn/private 直返真实 IP 防微信等国内 App 卡顿
   const domesticDns = [
-    "https://doh.pub/dns-query",
-    "https://dns.alidns.com/dns-query"
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query"
   ];
   const foreignDns = [
     "https://1.1.1.1/dns-query",
@@ -158,6 +158,8 @@ function main(config) {
     "fake-ip-filter-mode": "blacklist",
     "fake-ip-filter": [
       ...new Set([
+        "geosite:private",
+        "geosite:cn",
         "*.lan",
         "*.local",
         ...officeDomains,
@@ -179,7 +181,7 @@ function main(config) {
     "nameserver-policy": nameserverPolicy
   };
 
-  // 开启域名嗅探（识别缓存 IP 背后的真实域名，跳过公司内网域）
+  // 开启域名嗅探（识别缓存 IP 背后的真实域名，跳过微信与公司内网域）
   config.sniffer = {
     enable: true,
     "parse-pure-ip": true,
@@ -191,6 +193,9 @@ function main(config) {
     "skip-domain": [
       "Mijia Cloud",
       "+.push.apple.com",
+      "+.weixin.qq.com",
+      "+.wechat.com",
+      "+.servicewechat.com",
       ...officeDomains
     ]
   };

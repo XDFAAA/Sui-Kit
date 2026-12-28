@@ -118,7 +118,7 @@ Import the generated `?format=clash` subscription into **Clash Verge** (desktop)
 
 ## 🎯 Under the Hood (For Power Users)
 
-Most scripts stop at "it connects". This kit turns **14 real-world production pitfalls** into deterministic engineering guardrails:
+Most scripts stop at "it connects". This kit turns **15 real-world production pitfalls** into deterministic engineering guardrails:
 
 | Operational Challenge | Typical Setup | How This Kit Solves It |
 |---|---|---|
@@ -191,7 +191,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   Dual protocols, Salamander & Brutal tuning, high-entropy accounts
     ├── 03-security-and-tuning.md      #   HTTPS panel hardening, UFW firewall & 1 GiB memory guide
     ├── 04-client-setup-and-ops.md     #   Windows / iOS (Clash Mi / Karing) setup & day-2 operations
-    ├── 05-ai-pitfalls-and-gates.md    #   14 production pitfalls & 6 mandatory verification gates
+    ├── 05-ai-pitfalls-and-gates.md    #   15 production pitfalls & 6 mandatory verification gates
     └── 06-dns-leak-protection.md      #   DNS leak protection guide, single/dual-NIC checklist & Claude safety
 ```
 

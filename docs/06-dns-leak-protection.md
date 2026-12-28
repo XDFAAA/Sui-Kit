@@ -44,8 +44,8 @@
 `templates/clash-sub-template.yaml` 粘贴到 `s-ui` 后台（**设置 → Clash 订阅**）后，会自动下发给所有客户端（Windows / macOS / iOS / Android / 亲友设备），共 5 个区块：
 
 1. **基础开关**（`mixed-port`、`allow-lan: false`、`mode: rule`、`ipv6: false`）：本地混合端口 7897、禁止局域网蹭网、规则分流模式、关闭 IPv6 防直连泄露。
-2. **`dns` 防泄露查号台**：启用 `fake-ip`（`198.18.0.1/16`）+ `respect-rules: true` + 上述 4 角色分流 + `fake-ip-filter`（放行局域网、时间同步、Windows 联网探测、QQ 登录等不能使用假 IP 的域名）。
-3. **`sniffer` 域名嗅探**：对 HTTP（80/8080-8880）、TLS（443/8443）、QUIC（443/8443）做域名还原，跳过米家与苹果推送。
+2. **`dns` 防泄露查号台**：启用 `fake-ip`（`198.18.0.1/16`）+ `respect-rules: true` + 上述 4 角色分流 + **`fake-ip-filter` 内置 `geosite:private` 与 `geosite:cn`**（一劳永逸覆盖 11 万+ 中国国内域名：微信、QQ、小红书、钉钉、淘宝、B 站及后续任意新装国内 App 均直接拿到国内真实 IP，彻底解决关 SMHNR 后国内软件拿假 IP 卡顿问题；而所有海外域名仍严格走 Fake-IP + 代理海外 DoH，绝不泄露）。
+3. **`sniffer` 域名嗅探**：对 HTTP（80/8080-8880）、TLS（443/8443）、QUIC（443/8443）做域名还原，跳过微信私有协议、米家和苹果推送。
 4. **`proxy-groups` 策略组**：`Auto-Fallback`（默认 HY2、60s 懒惰探活、3s 超时自动切 VLESS、恢复切回）、`Proxy`（日常海外）、`AI-ISP`（AI 专用锁线组）。
 5. **`rules` 交通指挥规则**（自上而下匹配）：局域网直连 → AI 域名锁死 `AI-ISP` → 苹果国区/国内游戏/国内域名直连 → 常见海外站点走 `Proxy` → 兜底 `GEOIP,CN` 直连、其余 `MATCH,Proxy`。
 

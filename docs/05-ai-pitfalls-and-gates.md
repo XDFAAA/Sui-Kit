@@ -4,7 +4,7 @@
 
 ---
 
-## 一、14 个真实踩坑与根治方案
+## 一、15 个真实踩坑与根治方案
 
 | # | 踩坑现象 | 根因定位 | 根治方案（已固化进脚本） |
 |---|---|---|---|
@@ -22,6 +22,7 @@
 | 12 | 给 HY2 开启端口跳跃（`ports: 20000-50000`）后，电脑端浏览器每隔 30 秒网页加载转圈卡顿 | `s-ui` 下发 Clash YAML 时未携带 `hop-interval`，Mihomo 默认每 30 秒跳端口；客户端复用同一本地 UDP 源端口经 `DNAT -> :8443` 时，与 120 秒未过期的 Linux `nf_conntrack` 五元组冲突，内核被迫每 30 秒重写源端口并触发 QUIC 路径迁移与流取消（`stream canceled by remote`） | 抗运营商 UDP 限流优先使用 **`obfs: salamander` 混淆 + `16 MiB` UDP 缓冲 + 单端口 `8443` + `Auto-Fallback`**；端口跳跃保持**默认关闭**，仅在极少数强制单端口限流环境按需开启 |
 | 13 | 将 HY2 带宽调大到 `200–500 Mbps` 后，下载与刷视频反而变慢、首字节变高 | Hysteria 2 Brutal 拥塞控制按设定值硬发包；当设定值远超实际跨海物理带宽（如 `60 Mbps` 线路填 `500 Mbps`）时，大量超发包被中间运营商丢弃，造成重传风暴（实测 `500M Brutal` 仅 `35 Mbps`，远低于 `BBR` 的 `62 Mbps`） | 服务端 HY2 默认开启 **`ignore_client_bandwidth: true`** 且两端留空 `up_mbps`/`down_mbps`，改用 **自适应 BBR**，自动贴合宽带、5G 与晚高峰真实带宽（提速 76%，零超发丢包） |
 | 14 | 出口 IP 已是纯净美国原生 IP 且开了 TUN + `fake-ip`，但 DNS 泄露检测仍暴露中国电信/物理网卡 DNS，增加 Claude 等 AI 风控风险 | ① Clash `dns.nameserver` 仅配国内 DoH 且未开 `respect-rules: true`，未命中域名白名单的海外请求落到末尾 `GEOIP,CN` 时被迫走国内 DNS 解析；② Windows 默认开启 SMHNR（智能多宿主名称解析），双网卡且 `strict-route: false` 时系统并发向物理网卡 DNS 发包 | 订阅模板与全局脚本统一升级为 **`respect-rules: true` + `proxy-server-nameserver` + 默认海外 DoH（`1.1.1.1`/`8.8.8.8`）+ `nameserver-policy` 仅将 `geosite:cn,private` 交给国内 DoH + 开启 `sniffer`**；Windows 单网卡用户开启 TUN 严格路由，双网卡公司内网用户保持关闭严格路由并关闭 Windows SMHNR |
+| 15 | 关闭 Windows SMHNR 或开启 TUN 严格路由后，微信（`Weixin.exe`）等国内 App 发消息转圈卡顿、耗时很久 | 关闭旁路物理 DNS 并发后，所有国内 App 的域名查询全部进入 Clash 并返回 `198.18.x.x` Fake-IP；微信等自带私有网络库/长连接池的国内 App 对保留段假 IP 兼容性差，反复超时重连；逐个手工加软件白名单无法覆盖未来新增的国内应用 | 利用 Mihomo 原生特性，在 **`dns.fake-ip-filter` 直接加入 `"geosite:private"` 与 `"geosite:cn"`**（一次性放行 11 万+ 国内域名直返真实国内 IP，海外域名仍严格走 Fake-IP 防泄露），同时将更稳的阿里 DoH 置于腾讯 DoH 之前，并在 `sniffer.skip-domain` 中跳过微信域名 |
 
 ---
 

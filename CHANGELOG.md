@@ -9,6 +9,9 @@
 ## 2026-12-28
 
 ### 新增与优化
+- **优化 `fake-ip-filter` 一劳永逸放行全量国内域名（`geosite:cn` / `geosite:private`）并沉淀暗坑 #15**
+  - `templates/clash-sub-template.yaml`、`templates/clash-verge-global-script.js`：在 `dns.fake-ip-filter` 中加入 `"geosite:private"` 与 `"geosite:cn"`（一次覆盖 11 万+ 国内软件/网站直返真实 IP，彻底根治关 SMHNR 后微信等国内 App 拿 Fake-IP 卡顿问题，无需逐个手工加白名单；所有海外域名仍严格走 Fake-IP 防泄露）；将更稳的阿里 DoH 置于腾讯 DoH 之前，并在 `sniffer.skip-domain` 中跳过微信域名。
+  - `docs/05-ai-pitfalls-and-gates.md`、`docs/06-dns-leak-protection.md`、`README.md`、`README_en.md`：新增踩坑 #15 并同步双语说明。
 - **新增独立 DNS 防泄露专题文档、Windows 一键体检/SMHNR 助手脚本，并升级全端防 DNS 泄露与暗坑 #14**
   - `docs/06-dns-leak-protection.md`：独立新增零基础 DNS/DoH/53 端口/防泄露原理解析、订阅模板逐块说明、买新 VPS 一键复现边界、单/双网卡 Windows 配置清单及 Claude 防封与换机搬家指南。
   - `scripts/win_dns_leak_guard.ps1`：新增 Windows 一键只读 DNS 泄露体检（`-Check`）与双网卡 SMHNR 一键关闭/回滚脚本（`-DisableSMHNR` / `-RestoreSMHNR`）。

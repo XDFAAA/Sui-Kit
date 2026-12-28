@@ -118,7 +118,7 @@ git clone https://github.com/XDFAAA/vps-sui-deploy-kit.git ~/.gemini/config/skil
 
 ## 🎯 底层硬核设计（给进阶用户看）
 
-市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **14 个高频痛点与暗坑** 全部做成了确定性工程兜底：
+市面上多数一键脚本只解决“能连上”，本套件把真实长期运维中的 **15 个高频痛点与暗坑** 全部做成了确定性工程兜底：
 
 | 常见运维痛点 | 传统手工 / 通用脚本 | 本套件的工程级解法 |
 |---|---|---|
@@ -191,7 +191,7 @@ vps-sui-deploy-kit/
     ├── 02-protocols-and-users.md      #   双协议原理、Salamander 与带宽调优、高熵多用户隔离
     ├── 03-security-and-tuning.md      #   面板 HTTPS/隐蔽路径、UFW 防火墙、1 GiB 内存排障常识
     ├── 04-client-setup-and-ops.md     #   Windows / iOS（Clash Mi / Karing）多端配置与日常运维
-    ├── 05-ai-pitfalls-and-gates.md    #   实战踩过的 14 个真实坑点与 6 项交付验收门禁
+    ├── 05-ai-pitfalls-and-gates.md    #   实战踩过的 15 个真实坑点与 6 项交付验收门禁
     └── 06-dns-leak-protection.md      #   DNS 防泄露大白话原理、单/双网卡清单、新 VPS 一键复现与 Claude 防封指南
 ```
 
