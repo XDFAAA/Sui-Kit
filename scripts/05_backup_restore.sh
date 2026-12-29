@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 05_backup_restore.sh — s-ui 状态加密备份与换机无缝搬家脚本（亲友免换订阅链接）
+# 05_backup_restore.sh — Sui-Kit · s-ui 状态加密备份与换机无缝搬家脚本（子账号免换订阅链接）
 #
 # 功能：
 #   1. backup : 一致性快照打包 /usr/local/s-ui/db/s-ui.db 与 /etc/sing-box/*.{crt,key}，
 #               支持 --encrypt（AES-256-CBC + PBKDF2 100,000 次迭代，密码走环境变量 BACKUP_PASSPHRASE）。
 #   2. restore: 自动备份当前库，解包恢复 DB 与证书（强制私钥 0600 权限），
 #               支持 --new-ip <NEW_VPS_IP> 自动替换 subURI、入站 addrs 与 out_json 中的服务器 IP，
-#               月付 VPS 到期换新机时，所有亲友随机订阅路径、Token、流量配额与节点密码 100% 保留！
+#               月付 VPS 到期换新机时，所有子账号随机订阅路径、Token、流量配额与节点密码 100% 保留！
 #
 # 用法：
 #   # 加密备份

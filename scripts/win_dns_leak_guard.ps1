@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    vps-sui-deploy-kit Windows 一键 DNS 防泄露体检与双网卡 SMHNR 开关工具（简体中文版）
+    Sui-Kit Windows 一键 DNS 防泄露体检与双网卡 SMHNR 开关工具（简体中文版）
 
 .DESCRIPTION
     支持三种运行模式：
@@ -127,7 +127,7 @@ try {
     }
     else {
         Write-Host "=================================================================" -ForegroundColor Cyan
-        Write-Host "  VPS 代理防 DNS 泄露一键体检工具 (vps-sui-deploy-kit)" -ForegroundColor Cyan
+        Write-Host "  VPS 代理防 DNS 泄露一键体检工具 (Sui-Kit)" -ForegroundColor Cyan
         Write-Host "=================================================================" -ForegroundColor Cyan
 
         Write-Host ""

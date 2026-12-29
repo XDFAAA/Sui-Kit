@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 01_vps_init.sh — VPS 基础环境初始化（Debian 12 / 13 & Ubuntu 22.04+ 通用）
+# 01_vps_init.sh — Sui-Kit · VPS 基础环境初始化（Debian 12 / 13 & Ubuntu 22.04+ 通用）
 # 功能：
 #   1. 开启 BBR + fq 拥塞控制，并调优 QUIC/HY2 16 MiB UDP 内核缓冲与 5G TCP MTU 探测
 #   2. 为小内存 VPS 创建并持久化 1 GB Swap（vm.swappiness=10）

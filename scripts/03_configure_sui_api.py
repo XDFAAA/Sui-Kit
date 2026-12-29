@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-03_configure_sui_api.py — 通过 s-ui 官方 HTTP API 幂等自动化完成：
+03_configure_sui_api.py — Sui-Kit · 通过 s-ui 官方 HTTP API 幂等自动化完成：
   1. 准备自签 HY2 证书（强制收敛私钥 0600 权限）、独立面板自签证书（切断 2095/8443 指纹关联）与 VLESS Reality X25519 密钥对
   2. 写入定制 Clash 订阅模板（subClashExt）及推荐订阅开关
   3. 幂等创建/更新 HY2 + VLESS Reality 双入站（或 hot-swap-init 模式的临时 HY2 过渡入站）

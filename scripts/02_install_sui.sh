@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 02_install_sui.sh — 安全安装官方 s-ui 面板（支持全新 VPS、双活热切共存与版本锁定）
+# 02_install_sui.sh — Sui-Kit · 安全安装官方 s-ui 面板（支持全新 VPS、双活热切共存与版本锁定）
 #
 # 安全保障：
 #   - 下载官方 install.sh 后先审查：若检测到 /etc/systemd/system/sing-box.service
