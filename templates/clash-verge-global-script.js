@@ -87,6 +87,12 @@ function main(config) {
     "PROCESS-NAME,OUTLOOK.EXE,DIRECT"
   ];
 
+  // 拦截海外代理出口的 HTTP/3 (UDP:443 QUIC)，强制浏览器走 TCP HTTP/2 复用代理隧道，
+  // 消除 QUIC-over-HY2 双重拥塞与跨国丢包/MTU 分片黑洞（保留国内与私有域 UDP:443 直连）
+  const quicBlockRules = [
+    "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((GEOSITE,cn))),(NOT,((GEOSITE,private)))),REJECT"
+  ];
+
   // 第二优先级：电脑端 AI 与 Google / Antigravity 开发接口补齐（锁死 AI-ISP 组）
   const aiRules = [
     "DOMAIN-SUFFIX,anthropic.com," + aiGroupName,
@@ -136,7 +142,7 @@ function main(config) {
     }
   }
 
-  config.rules = [...new Set([...directRules, ...aiRules, ...baseRules])];
+  config.rules = [...new Set([...directRules, ...quicBlockRules, ...aiRules, ...baseRules])];
 
   // 若有内网短主机名映射，可在此追加：
   // config.hosts = { ...config.hosts, "<SHORT_HOST>": "<FQDN_HOST>" };

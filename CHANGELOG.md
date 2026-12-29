@@ -6,6 +6,14 @@
 
 ---
 
+## 2026-12-29
+
+### 优化
+- **全局扩展脚本模板精准拦截海外代理 `UDP:443`（QUIC），消除网页版 Claude / Gemini 卡顿**
+  - `templates/clash-verge-global-script.js`：在直连规则之后、AI 规则之前新增 `AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((GEOSITE,cn))),(NOT,((GEOSITE,private)))),REJECT`，强制海外代理流量走 TCP HTTP/2 复用 HY2 隧道，避免 QUIC-over-HY2 双重拥塞与跨国丢包/MTU 分片黑洞，同时保留国内网站与私有内网的 UDP/443 直连不受影响。
+
+---
+
 ## 2026-12-28
 
 ### 新增与优化
