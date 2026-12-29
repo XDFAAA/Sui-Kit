@@ -1,4 +1,4 @@
-# s-ui Clash 订阅扩展模板（粘贴至 s-ui 面板：设置 -> Clash 订阅 -> 模板文本框 / subClashExt）
+# Sui-Kit · s-ui Clash 订阅扩展模板（粘贴至 s-ui 面板：设置 -> Clash 订阅 -> 模板文本框 / subClashExt）
 # 配套设置位置：
 #   [设置 -> 订阅]：
 #     启用用户信息 (subShowInfo)          = 开启（返回剩余流量与到期时间头）

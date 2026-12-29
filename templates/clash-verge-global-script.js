@@ -1,5 +1,5 @@
 /**
- * Windows Clash Verge (Mihomo 内核) 全局扩展脚本模板 — 纯规则叠加模式
+ * Sui-Kit · Windows Clash Verge (Mihomo 内核) 全局扩展脚本模板 — 纯规则叠加模式
  *
  * 设计红线：
  *   1. 绝不在此脚本中硬编码任何代理节点 IP、UUID 或密码，彻底避免覆盖 s-ui 订阅更新。
