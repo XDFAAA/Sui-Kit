@@ -148,7 +148,26 @@ powershell -ExecutionPolicy Bypass -File .\scripts\win_claude_proxy_guard.ps1 -L
 | [DNS 原理与模板解析](./docs/dns-principles.md) | 零基础大白话讲透 DNS / DoH / 泄露机制与订阅模板逐块拆解 |
 | [体检脚本与 AI 防封](./docs/audit-and-ai-safety.md) | 两个 Windows 检测/守护脚本完整用法、NRPT 防裸连锁与换机搬家 |
 
-其他入口：[AI 技能规范 (SKILL.md)](./SKILL.md) · [版本更新记录 (CHANGELOG.md)](./CHANGELOG.md)
+其他入口：[脚本说明 (scripts)](./scripts/README.md) · [模板说明 (templates)](./templates/README.md) · [AI 技能规范 (SKILL.md)](./SKILL.md) · [版本更新记录 (CHANGELOG.md)](./CHANGELOG.md)
+
+<details>
+<summary>展开查看项目文件与脚本说明</summary>
+
+| 文件 | 用途 |
+| --- | --- |
+| `deploy.sh` | 一键交互式部署与自检入口 |
+| `SKILL.md` | AI 自动部署技能定义与验收门禁 |
+| `scripts/01_vps_init.sh` | VPS 初始化（BBR / UDP 缓冲 / Swap / tmux） |
+| `scripts/02_install_sui.sh` | 安装 `s-ui` 面板（支持热切共存与锁版本） |
+| `scripts/03_configure_sui_api.py` | API 自动建证书、双协议、子账号与 HTTPS 加固 |
+| `scripts/04_harden_ufw_and_mem.sh` | UFW 最小端口放行与内存保护 |
+| `scripts/05_backup_restore.sh` | 加密备份与换机免换订阅搬家 |
+| `scripts/win_dns_leak_guard.ps1` | Windows DNS 泄露体检与 SMHNR 开关 |
+| `scripts/win_claude_proxy_guard.ps1` | 全量配置体检、Claude 安全启动与防裸连锁 |
+| `templates/clash-sub-template.yaml` | `s-ui` 服务端 Clash 分流与防泄露模板 |
+| `templates/clash-verge-global-script.js` | Clash Verge 纯规则叠加与海外 QUIC 拦截脚本 |
+
+</details>
 
 ***
 

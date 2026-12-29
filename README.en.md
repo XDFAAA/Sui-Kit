@@ -148,7 +148,26 @@ Detailed guides, DNS leak checklists, server migration, and all 15 operational p
 | [DNS Principles](./docs/dns-principles.md) | Beginner-friendly DNS/DoH/leak fundamentals and template walkthrough |
 | [Audit & AI Safety](./docs/audit-and-ai-safety.md) | Both Windows guard scripts, NRPT kill switch, and safe VPS migration |
 
-More: [Agent Skill Spec (SKILL.md)](./SKILL.md) · [Changelog (CHANGELOG.md)](./CHANGELOG.md)
+More: [Scripts Guide](./scripts/README.md) · [Templates Guide](./templates/README.md) · [Agent Skill Spec (SKILL.md)](./SKILL.md) · [Changelog (CHANGELOG.md)](./CHANGELOG.md)
+
+<details>
+<summary>Expand file & script overview</summary>
+
+| File | Purpose |
+| --- | --- |
+| `deploy.sh` | Interactive one-click deployment entry |
+| `SKILL.md` | AI Agent Skill spec & verification gates |
+| `scripts/01_vps_init.sh` | VPS init (BBR, UDP buffers, Swap, tmux) |
+| `scripts/02_install_sui.sh` | Safe `s-ui` installer with hot-swap support |
+| `scripts/03_configure_sui_api.py` | API setup for certs, protocols, users & HTTPS |
+| `scripts/04_harden_ufw_and_mem.sh` | Minimal UFW allowlist & memory guard |
+| `scripts/05_backup_restore.sh` | Encrypted backup & `--new-ip` migration |
+| `scripts/win_dns_leak_guard.ps1` | Windows DNS leak audit & SMHNR toggle |
+| `scripts/win_claude_proxy_guard.ps1` | Full proxy audit, safe launch & NRPT lock |
+| `templates/clash-sub-template.yaml` | `s-ui` Clash routing & anti-DNS-leak template |
+| `templates/clash-verge-global-script.js` | Clash Verge rule overlay & QUIC blocker |
+
+</details>
 
 ***
 
