@@ -1,6 +1,6 @@
 # 更新记录（Changelog）
 
-本文件按时间倒序记录 `vps-sui-deploy-kit` 仓库的每次功能更新、脚本改造、模板调整与文档修订。
+本文件按时间倒序记录 `Sui-Kit`（原 `vps-sui-deploy-kit`）仓库的每次功能更新、脚本改造、模板调整与文档修订。
 
 > **维护规范**：每次修改本仓库任何脚本、模板或文档后，均须同步在本文件顶部追加一条记录（严禁写入真实 VPS IP、密码、UUID 或订阅 Token）。
 
@@ -8,7 +8,21 @@
 
 ## 2026-12-29
 
-### 优化
+### 变更与优化
+- **润色中英文 README 语病与表达细节**
+  - `README.md`、`README.en.md`：修正“项目缘起”主谓搭配不当及全文多处重复用词、口语化与动宾不平行表达。
+- **拆分 DNS 防护与配置体检专题手册、在 README 突出双检测脚本并补全子目录中文提交说明**
+  - 将原 `docs/06-dns-leak-protection.md` 拆分为 3 篇无编号专题手册：`docs/dns-checklist.md`（4 步快速自查、单/双网卡配置与海外 QUIC 拦截）、`docs/dns-principles.md`（零基础原理与模板解析）、`docs/audit-and-ai-safety.md`（双检测/守护脚本完整用法与 AI 防封搬家指南），并同步更新 `deploy.sh`、`SKILL.md`、`docs/04-client-setup-and-ops.md` 与 `docs/README.md` 中的全部引用。
+  - `README.md`、`README.en.md`：新增独立的「DNS 防护与配置体检」章节，清晰展示服务端/客户端分工、`win_dns_leak_guard.ps1` 与 `win_claude_proxy_guard.ps1` 可复制运行命令及 3 篇专题手册入口。
+  - 统一规范 `docs/`、`scripts/`、`templates/` 内全部子文件的 `Sui-Kit` 文件头与简短中文提交说明，并清理仓内剩余旧表述。
+- **精修无图标浅/深色 SVG 架构图、恢复原版圆角徽章并统一子账号表述**
+  - `assets/arch-*.svg`：升级为无图标纯净版架构图（`880 × 368`），放大字号至 `17px / 13.5px`，新增点阵纹理、三栏分组底板、柔和卡片阴影与端口胶囊标签，优化视觉精致度与阅读清晰度。
+  - `README.md`、`README.en.md`：恢复原版 5 个经典圆角明亮徽章（`License`、`OS`、`Core`、`Protocols`、`AI Ready`），并将多账号表述统一为「独立子账号 / 多用户子账号」。
+- **项目更名为 `Sui-Kit`、全面重构中英文 README 并规范中文提交说明**
+  - 仓库名与本地目录由 `vps-sui-deploy-kit` 精简更名为 `Sui-Kit`，同步更新 `deploy.sh`、`SKILL.md`、`scripts/win_dns_leak_guard.ps1` 及 `templates/clash-sub-template.yaml` 中的引用；同步将 `README_en.md` 规范命名为 `README.en.md`。
+  - 新增 `assets/logo.svg` 与浅/深色自适应架构卡片（`assets/arch-light.svg`、`assets/arch-dark.svg`、`assets/arch-en-light.svg`、`assets/arch-en-dark.svg`），替代原高密度 Mermaid 图。
+  - 重构 `README.md` 与 `README.en.md`：移除冗余 Emoji、顶部导航堆砌与高密度对比大表，采用“项目缘起 → 快速开始 → 核心特性 → 客户端使用 → 进阶文档”极简递进排版（篇幅减负约 65%）；新增 `docs/README.md` 目录索引页。
+  - 规范各目录与文件提交标题为 6–14 字简短中文（不截断），提升 GitHub 首页浏览可读性；补充 `.gitattributes` SVG 换行规范与 `.gitignore` 临时文件规则。
 - **全局扩展脚本模板精准拦截海外代理 `UDP:443`（QUIC），消除网页版 Claude / Gemini 卡顿**
   - `templates/clash-verge-global-script.js`：在直连规则之后、AI 规则之前新增 `AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((GEOSITE,cn))),(NOT,((GEOSITE,private)))),REJECT`，强制海外代理流量走 TCP HTTP/2 复用 HY2 隧道，避免 QUIC-over-HY2 双重拥塞与跨国丢包/MTU 分片黑洞，同时保留国内网站与私有内网的 UDP/443 直连不受影响。
 
