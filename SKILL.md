@@ -1,9 +1,9 @@
 ---
-name: vps-sui-deploy
+name: sui-kit
 description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 Hysteria 2 + VLESS Reality 双协议代理、高熵防串号多用户 Clash 订阅模板、HTTPS 面板加固、UFW 防火墙、Swap/内存优化及多端分流体系。当用户换新 VPS、重装节点、从手工 sing-box 迁移到 s-ui 或部署带独立流量统计的多人代理时激活。
 ---
 
-# VPS `s-ui` 双协议代理与多端分流一键部署 Skill
+# Sui-Kit · VPS `s-ui` 双协议代理与多端分流一键部署 Skill
 
 本 Skill 封装了一套经实战验证、可零中断执行的 `s-ui` 服务端 + 多端分流部署标准作业程序（SOP）。所有命令、脚本模板与坑点规避均位于本 Skill 同级目录的 `docs/`、`scripts/` 与 `templates/` 中。
 
@@ -95,7 +95,7 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
 3. **所有新订阅返回 `200 OK` 且注入防 DNS 泄露**：带 `User-Agent: clash-verge/v2.0`（或 `?format=clash`）拉取每个用户链接，核查 `Subscription-Userinfo` 流量/到期值正确，`proxies` 节点名无重复拼接、`proxy-groups` 均含双节点，且包含 `respect-rules: true` 与 `sniffer:`。
 4. **防火墙规则核验**：`ufw status verbose` 为 `Status: active` 且仅包含规划的 5 个放行端口。
 5. **运行时内存与环境变量核验**：`tr '\0' '\n' < /proc/$(pgrep -x sui)/environ | grep GOMEMLIMIT` 输出 `GOMEMLIMIT=384MiB`；`swapon --show` 显示 `1G` Swap 生效；`journald` drop-in 已加载。
-6. **连通性与防 DNS 泄露核验**：客户端导入主订阅，HY2 与 VLESS 双节点均有延迟回显，AI 流量命中 `AI-ISP`，国内流量命中 `DIRECT`；Windows 端可运行 `scripts/win_dns_leak_guard.ps1 -Check` 确认零国内 DNS 泄露（详见 `docs/06-dns-leak-protection.md`）。
+6. **连通性与防 DNS 泄露核验**：客户端导入主订阅，HY2 与 VLESS 双节点均有延迟回显，AI 流量命中 `AI-ISP`，国内流量命中 `DIRECT`；Windows 端可运行 `scripts/win_dns_leak_guard.ps1 -Check` 与 `scripts/win_claude_proxy_guard.ps1 -Check` 确认零国内 DNS 泄露与配置全绿（详见 `docs/dns-checklist.md` 与 `docs/audit-and-ai-safety.md`）。
 
 ---
 
@@ -106,5 +106,7 @@ description: 从零部署或零中断迁移基于 s-ui（sing-box 内核）的 H
 - 面板加固、UFW 与内存排障：`docs/03-security-and-tuning.md`
 - 多端客户端配置与场景选节点：`docs/04-client-setup-and-ops.md`
 - 历史实战踩坑清单（执行前必读）：`docs/05-ai-pitfalls-and-gates.md`
-- DNS 防泄露原理、单/双网卡清单与 Claude 防封指南：`docs/06-dns-leak-protection.md`
+- DNS 防泄露实操配置清单：`docs/dns-checklist.md`
+- DNS 防泄露原理与模板解析：`docs/dns-principles.md`
+- 配置体检脚本与 AI 防封指南：`docs/audit-and-ai-safety.md`
 - 状态加密备份与换机免换订阅搬家脚本：`scripts/05_backup_restore.sh`

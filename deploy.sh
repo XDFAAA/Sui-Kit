@@ -4,12 +4,12 @@
 #
 # 支持三种运行方式：
 #   方式 1（克隆仓库后运行）：
-#     git clone https://github.com/XDFAAA/vps-sui-deploy-kit.git
-#     cd vps-sui-deploy-kit && bash deploy.sh
+#     git clone https://github.com/XDFAAA/Sui-Kit.git
+#     cd Sui-Kit && bash deploy.sh
 #
 #   方式 2（在新 VPS 上直接一行命令运行，兼容进程替换与 curl | bash 管道）：
-#     bash <(curl -fsSL https://raw.githubusercontent.com/XDFAAA/vps-sui-deploy-kit/main/deploy.sh)
-#     # 或：curl -fsSL https://raw.githubusercontent.com/XDFAAA/vps-sui-deploy-kit/main/deploy.sh | bash
+#     bash <(curl -fsSL https://raw.githubusercontent.com/XDFAAA/Sui-Kit/main/deploy.sh)
+#     # 或：curl -fsSL https://raw.githubusercontent.com/XDFAAA/Sui-Kit/main/deploy.sh | bash
 #
 #   方式 3（全自动免交互运行）：
 #     NONINTERACTIVE=1 bash deploy.sh
@@ -29,7 +29,7 @@ if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
   exit 1
 fi
 
-REPO_RAW_BASE="${REPO_RAW_BASE:-https://raw.githubusercontent.com/XDFAAA/vps-sui-deploy-kit/main}"
+REPO_RAW_BASE="${REPO_RAW_BASE:-https://raw.githubusercontent.com/XDFAAA/Sui-Kit/main}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
 WORK_DIR=""
 SUB_BODY_FILE=""
@@ -66,7 +66,7 @@ prompt_read() {
 
 # 若通过 curl 单文件远程运行，自动拉取配套脚本和模板到临时目录
 if [[ -z "$SCRIPT_DIR" || ! -f "$SCRIPT_DIR/scripts/03_configure_sui_api.py" ]]; then
-  WORK_DIR="$(mktemp -d /tmp/vps-sui-kit.XXXXXX)"
+  WORK_DIR="$(mktemp -d /tmp/sui-kit.XXXXXX)"
   chmod 700 "$WORK_DIR"
   mkdir -p "$WORK_DIR/scripts" "$WORK_DIR/templates"
   echo ">>> 正在拉取配套脚本与模板..."
@@ -94,7 +94,7 @@ DEFAULT_EXPIRY="$(date -d '+1 year' +%Y-%m-%d 2>/dev/null || echo '2027-12-31')"
 
 echo ""
 echo "================================================================="
-echo "  VPS s-ui 双协议代理（HY2 + VLESS Reality）一键懒人部署向导"
+echo "  Sui-Kit · VPS s-ui 双协议代理（HY2 + VLESS Reality）一键部署向导"
 echo "  （直接按回车即可采用括号中的推荐默认值）"
 echo "================================================================="
 
@@ -204,7 +204,7 @@ echo "================================================================="
 echo "  全部部署与自检完成！"
 echo "  - 请妥善保存上方打印的 HTTPS 面板地址、管理员密码与各订阅链接"
 echo "  - 面板已签发独立自签证书（与代理端口指纹解耦），首次打开点「高级 -> 继续前往」即可"
-echo "  - 订阅已内置防 DNS 泄露与域名嗅探（客户端设置与一键自检见 docs/06-dns-leak-protection.md）"
+echo "  - 订阅已内置防 DNS 泄露与域名嗅探（客户端清单见 docs/dns-checklist.md，体检脚本见 docs/audit-and-ai-safety.md）"
 echo "  - 日常加密备份与换机无缝搬家可使用 scripts/05_backup_restore.sh"
 echo "  - 查看/修改全局分流规则：面板左侧「设置」-> 顶部「Clash 订阅」"
 echo "  - 随时可执行 tmux attach -t ops 进入持久化运维终端"
