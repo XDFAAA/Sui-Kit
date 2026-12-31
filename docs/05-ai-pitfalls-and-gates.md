@@ -6,7 +6,7 @@
 
 ---
 
-## 一、15 个真实踩坑与根治方案
+## 一、16 个真实踩坑与根治方案
 
 | # | 踩坑现象 | 根因定位 | 根治方案（已固化进脚本） |
 |---|---|---|---|
@@ -25,6 +25,7 @@
 | 13 | 将 HY2 带宽调大到 `200–500 Mbps` 后，下载与刷视频反而变慢、首字节变高 | Hysteria 2 Brutal 拥塞控制按设定值硬发包；当设定值远超实际跨海物理带宽（如 `60 Mbps` 线路填 `500 Mbps`）时，大量超发包被中间运营商丢弃，造成重传风暴（实测 `500M Brutal` 仅 `35 Mbps`，远低于 `BBR` 的 `62 Mbps`） | 服务端 HY2 默认开启 **`ignore_client_bandwidth: true`** 且两端留空 `up_mbps`/`down_mbps`，改用 **自适应 BBR**，自动贴合宽带、5G 与晚高峰真实带宽（提速 76%，零超发丢包） |
 | 14 | 出口 IP 已是纯净美国原生 IP 且开了 TUN + `fake-ip`，但 DNS 泄露检测仍暴露中国电信/物理网卡 DNS，增加 Claude 等 AI 风控风险 | ① Clash `dns.nameserver` 仅配国内 DoH 且未开 `respect-rules: true`，未命中域名白名单的海外请求落到末尾 `GEOIP,CN` 时被迫走国内 DNS 解析；② Windows 默认开启 SMHNR（智能多宿主名称解析），双网卡且 `strict-route: false` 时系统并发向物理网卡 DNS 发包 | 订阅模板与全局脚本统一升级为 **`respect-rules: true` + `proxy-server-nameserver` + 默认海外 DoH（`1.1.1.1`/`8.8.8.8`）+ `nameserver-policy` 仅将 `geosite:cn,private` 交给国内 DoH + 开启 `sniffer`**；Windows 单网卡用户开启 TUN 严格路由，双网卡公司内网用户保持关闭严格路由并关闭 Windows SMHNR |
 | 15 | 关闭 Windows SMHNR 或开启 TUN 严格路由后，微信（`Weixin.exe`）等国内 App 发消息转圈卡顿、耗时很久 | 关闭旁路物理 DNS 并发后，所有国内 App 的域名查询全部进入 Clash 并返回 `198.18.x.x` Fake-IP；微信等自带私有网络库/长连接池的国内 App 对保留段假 IP 兼容性差，反复超时重连；逐个手工加软件白名单无法覆盖未来新增的国内应用 | 利用 Mihomo 原生特性，在 **`dns.fake-ip-filter` 直接加入 `"geosite:private"` 与 `"geosite:cn"`**（一次性放行 11 万+ 国内域名直返真实国内 IP，海外域名仍严格走 Fake-IP 防泄露），同时将更稳的阿里 DoH 置于腾讯 DoH 之前，并在 `sniffer.skip-domain` 中跳过微信域名 |
+| 16 | 已配置 `Weixin.exe` 直连与 `geosite:cn` 免假 IP，但开启 TUN 模式时电脑版微信登录仍偶发报错「网络连接已断开」 | ① TUN 用户态协议栈在本地毫秒级向客户端伪造返回 `TCP SYN-ACK`，废掉了微信底层网络库的多 IP 并发握手竞速（Happy Eyeballs），使微信误选本地缓存中的失效服务器节点并在后台直连超时后被掐断；② `sniffer` 嗅探 `HTTP 80/8080-8880` 时，无法在嗅探前识别纯 IP 微信 `MMTLS` 二进制握手，导致首包被扣留直至嗅探失败 | ① `sniffer` 移除无用的 `HTTP 80/8080-8880` 嗅探，仅保留 **`TLS/QUIC [443]`** 并补齐 `+.weixin.qq.com.cn` / `+.qq.com` 跳过列表；② 在 Clash Verge `tun.route-exclude-address` 中按需追加腾讯微信常用国内长连网段（如 `125.88.0.0/16`、`183.47.0.0/16`、`183.60.0.0/16`、`119.147.0.0/16`、`14.116.0.0/16`），使微信长连直接走物理网卡原生竞速，同时丝毫不影响 `198.18.0.0/16` Fake-IP 接管海外 AI 流量 |
 
 ---
 

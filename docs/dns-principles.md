@@ -48,6 +48,6 @@
 
 1. **基础开关**（`mixed-port: 7897`、`allow-lan: false`、`mode: rule`、`ipv6: false`）：规则分流模式、防局域网蹭网、关闭 IPv6 防直连泄露。
 2. **`dns` 防泄露查号台**：开启 `fake-ip`（`198.18.0.1/16`）与 `respect-rules: true`，并在 `fake-ip-filter` 中内置 **`geosite:private` 与 `geosite:cn`**——一次性覆盖 11 万+ 国内域名直接返回真实 IP，根治关闭 SMHNR 后微信等国内软件拿假 IP 卡顿问题；所有海外域名仍严格走 Fake-IP。
-3. **`sniffer` 域名嗅探**：对 HTTP（`80/8080-8880`）、TLS（`443`）、QUIC（`443`）执行域名还原，跳过微信私有协议、米家与苹果推送。
+3. **`sniffer` 域名嗅探**：仅对 TLS（`443`）、QUIC（`443`）执行域名还原（不嗅探 `80/8080` 明文 HTTP，避免扣留微信等国内软件的纯 IP 私有协议握手首包），并跳过微信/QQ 私有协议、米家与苹果推送。
 4. **`proxy-groups` 策略组**：`Auto-Fallback`（默认 HY2、60 秒懒惰探活、3 秒超时自动切 VLESS、恢复切回）、`Proxy`（日常海外）、`AI-ISP`（AI 独立锁线组）。
 5. **`rules` 交通规则**（自上而下匹配）：局域网直连 → AI 域名锁死 `AI-ISP` → 苹果国区与国内域名直连 → 常见海外站点走 `Proxy` → `GEOIP,CN` 直连兜底、其余 `MATCH,Proxy`。

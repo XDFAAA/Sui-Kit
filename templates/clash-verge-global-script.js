@@ -82,6 +82,7 @@ function main(config) {
     "PROCESS-NAME,WeixinAppEx.exe,DIRECT",
     "PROCESS-NAME,WeChatAppEx.exe,DIRECT",
     "DOMAIN-SUFFIX,weixin.qq.com,DIRECT",
+    "DOMAIN-SUFFIX,weixin.qq.com.cn,DIRECT",
     "DOMAIN-SUFFIX,wechat.com,DIRECT",
     "DOMAIN-SUFFIX,servicewechat.com,DIRECT",
     "PROCESS-NAME,OUTLOOK.EXE,DIRECT"
@@ -203,12 +204,11 @@ function main(config) {
     "nameserver-policy": nameserverPolicy
   };
 
-  // 开启域名嗅探（识别缓存 IP 背后的真实域名，跳过微信与公司内网域）
+  // 开启域名嗅探（仅嗅探 443 TLS/QUIC 还原缓存 IP 域名；不嗅探 80/8080 明文 HTTP，避免扣留微信纯 IP MMTLS 握手首包）
   config.sniffer = {
     enable: true,
     "parse-pure-ip": true,
     sniff: {
-      HTTP: { ports: [80, "8080-8880"], "override-destination": true },
       TLS: { ports: [443] },
       QUIC: { ports: [443] }
     },
@@ -216,8 +216,10 @@ function main(config) {
       "Mijia Cloud",
       "+.push.apple.com",
       "+.weixin.qq.com",
+      "+.weixin.qq.com.cn",
       "+.wechat.com",
       "+.servicewechat.com",
+      "+.qq.com",
       ...officeDomains
     ]
   };

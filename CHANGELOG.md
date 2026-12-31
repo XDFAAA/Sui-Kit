@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-31
+
+### 变更与优化
+- **优化 `sniffer` 嗅探端口并沉淀踩坑 #16，根治 TUN 模式下电脑版微信登录偶发提示「网络连接已断开」**
+  - `templates/clash-verge-global-script.js`、`templates/clash-sub-template.yaml`：移除 `sniffer.sniff` 中的明文 `HTTP`（`80`、`8080-8880`）嗅探，仅保留 `TLS` / `QUIC` `[443]`，同时在 `skip-domain` 与直连规则中补齐 `+.weixin.qq.com.cn` 与 `+.qq.com`，避免微信纯 IP `MMTLS` 私有协议握手首包被嗅探器扣留，同时不影响现代海外 HTTPS / AI 域名分流。
+  - `docs/05-ai-pitfalls-and-gates.md`、`docs/dns-principles.md`：新增踩坑 #16（TUN 用户态协议栈本地伪造 `TCP SYN-ACK` 破坏微信多 IP 并发竞速导致误选失效节点断连的机理，以及配合 `tun.route-exclude-address` 排除常用国内长连网段的根治方案），同步更新 `sniffer` 原理解析说明。
+
+---
+
 ## 2026-12-29
 
 ### 变更与优化
